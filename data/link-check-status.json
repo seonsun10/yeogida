@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-22T12:04:37.020Z",
+  "checkedAt": "2026-11-29T12:04:43.249Z",
   "total": 224,
-  "ok": 194,
-  "needsCheck": 25,
-  "broken": 5
+  "ok": 199,
+  "needsCheck": 21,
+  "broken": 4
 }
