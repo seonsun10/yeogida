@@ -1,3 +1,5 @@
+import { BookOpen, ChevronRight } from 'lucide-react';
+import { getCategoryStyle } from '@/lib/category-style';
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -72,6 +74,7 @@ export default async function CategoryPage({
   if (!rawCategory) notFound();
   const category = resolveCategoryForLocale(rawCategory, lang);
 
+  const { icon: Icon, chip } = getCategoryStyle(slug);
   const categoryServices = (await getServicesByCategory(slug)).map((service) =>
     resolveServiceForLocale(service, lang),
   );
@@ -116,33 +119,56 @@ export default async function CategoryPage({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-12">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:py-10">
       <script {...jsonLdScriptProps(jsonLd)} />
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">{category.name}</h1>
-        <p className="text-muted-foreground">{category.description}</p>
-      </div>
 
-      {lang === 'ko' ? (
-        <SearchBar services={getServiceSearchItems(categoryServices)} />
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          {dict.search.koOnlyNotice}
-        </p>
-      )}
-
+      <header className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+        <div className="flex items-start gap-4">
+          <span
+            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-xl ${chip}`}
+          >
+            <Icon aria-hidden className="size-6" />
+          </span>
+          <div className="flex flex-col gap-1.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {category.name}
+            </h1>
+            <p className="text-sm leading-relaxed break-keep text-slate-600 sm:text-base">
+              {category.description}
+            </p>
+          </div>
+        </div>
+        <div className="lg:w-2/5 lg:shrink-0">
+          {lang === 'ko' ? (
+            <SearchBar services={getServiceSearchItems(categoryServices)} />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {dict.search.koOnlyNotice}
+            </p>
+          )}
+        </div>
+      </header>
       {guides.length > 0 && (
-        <section className="border-primary/50 flex flex-col gap-2 border-l-2 pl-4">
-          <h2 className="font-semibold">{dict.guides.heading}</h2>
-          {guides.map((guide) => (
-            <Link
-              key={guide.slug}
-              href={localeHref(lang, `/guides/${guide.slug}`)}
-              className="text-primary w-fit py-1 text-sm underline-offset-4 hover:underline"
-            >
-              {guide.title}
-            </Link>
-          ))}
+        <section className="flex flex-col rounded-lg bg-slate-50 px-4 py-2 sm:px-5 lg:flex-row lg:items-start lg:gap-6">
+          <h2 className="text-primary flex min-h-11 items-center gap-2 text-sm font-bold lg:min-w-28 lg:shrink-0">
+            <BookOpen aria-hidden className="size-[18px]" />
+            {lang === 'ko' ? '관련 가이드' : 'Guides'}
+          </h2>
+          <div className="flex-1 divide-y divide-slate-200/80">
+            {guides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={localeHref(lang, `/guides/${guide.slug}`)}
+                className="group hover:text-primary flex min-h-11 items-center justify-between gap-3 py-2 text-sm leading-relaxed font-medium break-keep text-slate-800"
+              >
+                {guide.title}
+                <ChevronRight
+                  aria-hidden
+                  className="group-hover:text-primary size-4 shrink-0 text-slate-400"
+                />
+              </Link>
+            ))}
+          </div>
         </section>
       )}
 

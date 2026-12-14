@@ -1,17 +1,14 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_CATEGORY_COLOR, getCategoryStyle } from '@/lib/category-style';
 import type { Guide } from '@/lib/guides';
 import { localeHref, type Locale } from '@/lib/i18n';
-import type { Category } from '@/types/service';
 
 const SETTLE_DELAY_MS = 120;
 
 type HeroGuideCarouselDict = {
-  viewGuide: string;
   prevGuide: string;
   nextGuide: string;
   goToGuideTemplate: string;
@@ -19,12 +16,10 @@ type HeroGuideCarouselDict = {
 
 export function HeroGuideCarousel({
   guides,
-  categories,
   lang,
   dict,
 }: {
-  guides: Pick<Guide, 'slug' | 'title' | 'summary' | 'categorySlug'>[];
-  categories: Category[];
+  guides: Pick<Guide, 'slug' | 'title'>[];
   lang: Locale;
   dict: HeroGuideCarouselDict;
 }) {
@@ -42,12 +37,15 @@ export function HeroGuideCarousel({
     [guides],
   );
   const length = guides.length;
-  const realIndex = ((activeExtIndex - 1) % length + length) % length;
+  const realIndex = (((activeExtIndex - 1) % length) + length) % length;
 
   useLayoutEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
     el.scrollLeft = el.clientWidth;
+    return () => {
+      if (settleTimeoutRef.current) clearTimeout(settleTimeoutRef.current);
+    };
   }, []);
 
   const scrollToExt = (extIndex: number, smooth = true) => {
@@ -77,85 +75,80 @@ export function HeroGuideCarousel({
     }, SETTLE_DELAY_MS);
   };
 
+  if (!length) return null;
+  const label = lang === 'ko' ? '추천 가이드' : 'Featured guides';
   return (
-    <div className="flex flex-col gap-4">
-      <div className="relative">
-        <div
-          ref={scrollerRef}
-          onScroll={handleScroll}
-          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+    <section
+      aria-label={label}
+      className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-b border-slate-200 py-3 sm:grid-cols-[auto_1fr_auto] sm:gap-x-6 sm:py-4"
+    >
+      <h2 className="text-primary flex items-center gap-2 text-sm font-bold">
+        <BookOpen aria-hidden="true" className="size-[18px]" />
+        {label}
+      </h2>
+      <div
+        ref={scrollerRef}
+        onScroll={handleScroll}
+        className="no-scrollbar col-span-2 row-start-2 flex min-w-0 snap-x snap-mandatory overflow-x-auto sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:border-l sm:border-slate-200"
+      >
+        {items.map((guide, i) => {
+          const duplicate = length > 1 && (i === 0 || i === length + 1);
+          return (
+            <Link
+              key={`${guide.slug}-${i}`}
+              href={localeHref(lang, `/guides/${guide.slug}`)}
+              aria-hidden={duplicate || undefined}
+              tabIndex={
+                !duplicate && (length === 1 || i === realIndex + 1) ? 0 : -1
+              }
+              className="group hover:text-primary focus-visible:ring-ring flex min-h-11 w-full shrink-0 snap-start items-center py-1 text-[15px] leading-relaxed font-medium text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-inset sm:px-5 sm:text-base"
+            >
+              <span className="text-balance [overflow-wrap:anywhere] break-keep">
+                {guide.title}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="flex items-center gap-1">
+        <span
+          className="focus-within:ring-ring relative mr-1 flex h-11 items-center gap-1 rounded text-sm text-slate-500 tabular-nums focus-within:ring-2"
         >
-          {items.map((guide, i) => {
-            const style = getCategoryStyle(guide.categorySlug);
-            const category = categories.find(
-              (c) => c.slug === guide.categorySlug,
-            );
-            const color = category?.color ?? DEFAULT_CATEGORY_COLOR;
-            const Icon = style.icon;
+          <span className="font-semibold text-slate-900">{realIndex + 1}</span>
+          / {length}
+          <ChevronDown aria-hidden className="size-3.5" />
+          <select
+            aria-label={label}
+            className="absolute inset-x-0 top-1/2 h-11 w-full -translate-y-1/2 cursor-pointer opacity-0"
+            value={realIndex}
+            onChange={(event) =>
+              scrollToExt(Number(event.target.value) + 1, false)
+            }
+          >
+            {guides.map((guide, index) => (
+              <option key={guide.slug} value={index}>
+                {dict.goToGuideTemplate.replace('{index}', String(index + 1))} ·{' '}
+                {guide.title}
+              </option>
+            ))}
+          </select>
+        </span>
+        {length > 1 &&
+          ([-1, 1] as const).map((direction) => {
+            const Icon = direction < 0 ? ChevronLeft : ChevronRight;
             return (
-              <Link
-                key={`${guide.slug}-${i}`}
-                href={localeHref(lang, `/guides/${guide.slug}`)}
-                className="relative flex min-h-[320px] w-full shrink-0 snap-start flex-col items-center justify-center gap-3 px-6 py-12 text-center outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[380px] sm:px-10"
+              <button
+                key={direction}
+                type="button"
+                aria-label={direction < 0 ? dict.prevGuide : dict.nextGuide}
+                onClick={() => scrollToExt(activeExtIndex + direction)}
+                className="hover:text-primary focus-visible:ring-ring flex size-10 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50 focus-visible:ring-2"
               >
-                <Icon
-                  className="pointer-events-none absolute top-1/2 left-1/2 size-64 -translate-x-1/2 -translate-y-1/2 opacity-[0.05]"
-                  style={{ color }}
-                />
-                <span
-                  className={`relative inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${style.badge}`}
-                >
-                  <Icon className="size-3" />
-                  {category?.name}
-                </span>
-                <h2 className="relative line-clamp-2 max-w-2xl text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-                  {guide.title}
-                </h2>
-                <p className="relative line-clamp-2 max-w-xl text-sm text-muted-foreground sm:text-base">
-                  {guide.summary}
-                </p>
-                <span className="relative mt-2 inline-flex h-9 w-fit items-center gap-1 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary/80">
-                  {dict.viewGuide}
-                </span>
-              </Link>
+                <Icon aria-hidden="true" className="size-4" />
+              </button>
             );
           })}
-        </div>
-
-        <button
-          type="button"
-          aria-label={dict.prevGuide}
-          onClick={() => scrollToExt(activeExtIndex - 1)}
-          className="absolute top-1/2 left-0 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border bg-background/90 backdrop-blur transition-colors duration-200 hover:bg-accent sm:flex"
-        >
-          <ChevronLeft className="size-4" />
-        </button>
-        <button
-          type="button"
-          aria-label={dict.nextGuide}
-          onClick={() => scrollToExt(activeExtIndex + 1)}
-          className="absolute top-1/2 right-0 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border bg-background/90 backdrop-blur transition-colors duration-200 hover:bg-accent sm:flex"
-        >
-          <ChevronRight className="size-4" />
-        </button>
       </div>
-
-      <div className="flex items-center justify-center gap-1.5">
-        {guides.map((guide, index) => (
-          <button
-            key={guide.slug}
-            type="button"
-            aria-label={dict.goToGuideTemplate.replace('{index}', String(index + 1))}
-            aria-current={index === realIndex}
-            onClick={() => scrollToExt(index + 1)}
-            className={`h-1.5 rounded-full transition-all duration-200 ${
-              index === realIndex
-                ? 'w-6 bg-primary'
-                : 'w-1.5 bg-muted hover:bg-muted-foreground/40'
-            }`}
-          />
-        ))}
-      </div>
-    </div>
+    </section>
   );
 }

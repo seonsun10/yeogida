@@ -17,6 +17,7 @@ export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
   const router = useRouter();
   const listboxId = useId();
   const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const searchIndex = useMemo(() => createSiteSearchIndex(sites), [sites]);
@@ -25,7 +26,7 @@ export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
     return searchSites(searchIndex, query);
   }, [searchIndex, query]);
 
-  const isOpen = query.trim().length > 0;
+  const isOpen = focused && query.trim().length > 0;
   const activeOptionId =
     activeIndex >= 0 && activeIndex < results.length
       ? `${listboxId}-option-${activeIndex}`
@@ -39,18 +40,19 @@ export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
   }, [activeOptionId]);
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (!isOpen || results.length === 0) return;
+    if (!isOpen) return;
 
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'ArrowDown' && results.length) {
       event.preventDefault();
       setActiveIndex((index) => (index + 1) % results.length);
-    } else if (event.key === 'ArrowUp') {
+    } else if (event.key === 'ArrowUp' && results.length) {
       event.preventDefault();
       setActiveIndex((index) => (index <= 0 ? results.length - 1 : index - 1));
     } else if (event.key === 'Enter') {
-      if (activeIndex >= 0) {
+      const selectedIndex = Math.max(0, activeIndex);
+      if (results[selectedIndex]) {
         event.preventDefault();
-        router.push(`/discover/site/${results[activeIndex].slug}`);
+        router.push(`/discover/site/${results[selectedIndex].slug}`);
       }
     } else if (event.key === 'Escape') {
       setQuery('');
@@ -59,8 +61,17 @@ export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
   }
 
   return (
-    <div className="relative w-full max-w-xl">
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
+    <div
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setFocused(false);
+          setActiveIndex(-1);
+        }
+      }}
+      className="relative z-10 w-full max-w-xl"
+    >
+      <SearchIcon className="text-primary pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2" />
       <Input
         type="search"
         placeholder="찾는 사이트를 검색해보세요"
@@ -70,14 +81,15 @@ export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
           setActiveIndex(-1);
         }}
         onKeyDown={handleKeyDown}
+        onClick={() => setFocused(true)}
         aria-label="사이트 검색"
         role="combobox"
         aria-expanded={isOpen}
-        aria-controls={listboxId}
+        aria-controls={isOpen && results.length ? listboxId : undefined}
         aria-autocomplete="list"
         aria-activedescendant={activeOptionId}
         autoComplete="off"
-        className="h-13 rounded-sm border-none bg-card pl-11 text-base shadow-lg shadow-primary/10 focus-visible:ring-3"
+        className="border-primary/65 bg-card focus-visible:border-primary h-14 rounded-xl border-2 pr-4 pl-12 text-base shadow-none focus-visible:ring-2 md:text-base"
       />
       <p role="status" className="sr-only">
         {isOpen &&
@@ -86,14 +98,14 @@ export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
             : '검색 결과가 없어요')}
       </p>
       {isOpen && (
-        <div className="absolute z-10 mt-2 w-full rounded-sm border border-border bg-popover shadow-lg">
+        <div className="border-border bg-popover absolute z-10 mt-2 w-full rounded-sm border shadow-lg">
           {results.length > 0 ? (
             <ul
               id={listboxId}
               role="listbox"
               aria-label="검색 결과"
               className="divide-y overflow-y-auto overscroll-contain"
-              style={{ maxHeight: `${VISIBLE_RESULTS * 3.75}rem` }}
+              style={{ maxHeight: `min(${VISIBLE_RESULTS * 3.75}rem, 45dvh)` }}
             >
               {results.map((site, index) => (
                 <li key={site.id} role="presentation">
@@ -103,12 +115,12 @@ export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
                     aria-selected={index === activeIndex}
                     href={`/discover/site/${site.slug}`}
                     tabIndex={-1}
-                    className={`block px-4 py-3 hover:bg-accent ${
+                    className={`hover:bg-accent block px-4 py-3 ${
                       index === activeIndex ? 'bg-accent' : ''
                     }`}
                   >
                     <p className="text-sm font-medium">{site.name}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-muted-foreground text-xs">
                       {site.summary}
                     </p>
                   </Link>
@@ -116,7 +128,7 @@ export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
               ))}
             </ul>
           ) : (
-            <p className="px-4 py-3 text-sm text-muted-foreground">
+            <p className="text-muted-foreground px-4 py-3 text-sm">
               검색 결과가 없어요. 다른 검색어로 시도해보세요.
             </p>
           )}

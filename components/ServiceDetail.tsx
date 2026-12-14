@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { DirectoryThumbnail } from '@/components/DirectoryThumbnail';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -41,8 +42,8 @@ export function ServiceDetail({
 
   return (
     <article className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-start justify-between gap-4 sm:items-center sm:gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 [overflow-wrap:anywhere] break-keep">
           <div className="flex flex-wrap items-center gap-2">
             {category && (
               <Link
@@ -71,15 +72,7 @@ export function ServiceDetail({
         </div>
 
         {service.thumbnail && (
-          <div className="bg-muted/30 relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border sm:w-56">
-            <Image
-              src={service.thumbnail}
-              alt=""
-              fill
-              sizes="(min-width: 640px) 224px, 100vw"
-              className="object-contain"
-            />
-          </div>
+          <DirectoryThumbnail src={service.thumbnail} large />
         )}
       </div>
 

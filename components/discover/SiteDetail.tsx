@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { DirectoryThumbnail } from '@/components/DirectoryThumbnail';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -35,8 +36,8 @@ export function SiteDetail({
         </Link>
       )}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-start justify-between gap-4 sm:items-center sm:gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 [overflow-wrap:anywhere] break-keep">
           <div className="flex flex-wrap items-center gap-2">
             {category && <Badge variant="secondary">{category.name}</Badge>}
             {site.badges.map((badge) => (
@@ -48,27 +49,16 @@ export function SiteDetail({
           <h1 className="text-2xl font-bold sm:text-3xl">{site.name}</h1>
           <p className="text-muted-foreground">{site.summary}</p>
         </div>
-        <div
-          className="relative flex aspect-[2.4/1] w-full shrink-0 items-center justify-center overflow-hidden rounded-sm sm:w-56"
-          style={{ backgroundColor: `${accentColor}12` }}
-        >
-          {site.thumbnail ? (
-            <Image
-              src={site.thumbnail}
-              alt=""
-              fill
-              sizes="(min-width: 640px) 224px, 100vw"
-              className="object-contain"
-            />
-          ) : (
-            <DiscoverCategoryIcon
-              aria-hidden
-              categorySlug={site.categorySlug}
-              className="size-12"
-              style={{ color: accentColor }}
-            />
-          )}
-        </div>
+        {site.thumbnail ? (
+          <DirectoryThumbnail src={site.thumbnail} large />
+        ) : (
+          <DiscoverCategoryIcon
+            aria-hidden
+            categorySlug={site.categorySlug}
+            className="size-12"
+            style={{ color: accentColor }}
+          />
+        )}
       </div>
 
       {IS_LOCAL_DEV && (

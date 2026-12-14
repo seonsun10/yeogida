@@ -1,5 +1,13 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
+import {
+  ArrowRight,
+  Truck,
+  BriefcaseBusiness,
+  School,
+  Trees,
+  HeartHandshake,
+} from 'lucide-react';
 import { CategoryNav } from '@/components/CategoryNav';
 import { HeroGuideCarousel } from '@/components/HeroGuideCarousel';
 import { SearchBar } from '@/components/SearchBar';
@@ -19,12 +27,12 @@ import { getServiceSearchItems } from '@/lib/search';
 
 const HERO_GUIDE_COUNT = 8;
 const checklistLinks = [
-  ['moving-admin-checklist', '이사 준비'],
-  ['public-institution-job-search-guide', '공공기관 채용'],
-  ['school-and-university-information-check-guide', '학교 비교'],
-  ['forest-and-national-park-reservation-guide', '휴양림 예약'],
-  ['volunteer-activity-search-and-record-guide', '봉사활동'],
-];
+  ['moving-admin-checklist', '이사 준비', Truck],
+  ['public-institution-job-search-guide', '공공 채용', BriefcaseBusiness],
+  ['school-and-university-information-check-guide', '학교 비교', School],
+  ['forest-and-national-park-reservation-guide', '휴양림 예약', Trees],
+  ['volunteer-activity-search-and-record-guide', '봉사활동', HeartHandshake],
+] as const;
 
 export default async function Home({
   params,
@@ -51,75 +59,96 @@ export default async function Home({
     .map((guide) => resolveGuideForLocale(guide, lang));
   const heroGuides = availableGuides
     .slice(0, HERO_GUIDE_COUNT)
-    .map(({ slug, title, summary, categorySlug }) => ({
-      slug,
-      title,
-      summary,
-      categorySlug,
-    }));
+    .map(({ slug, title }) => ({ slug, title }));
   const guides = availableGuides.slice(HERO_GUIDE_COUNT, HERO_GUIDE_COUNT + 4);
 
   return (
     <div className="flex flex-1 flex-col">
-      <h1 className="sr-only">{dict.homePage.heading}</h1>
-
-      <section className="from-primary/10 via-primary/5 border-b bg-gradient-to-b to-transparent">
-        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
-          <HeroGuideCarousel
-            guides={heroGuides}
-            categories={resolvedCategories}
-            lang={lang}
-            dict={dict.homePage}
+      <section aria-labelledby="home-heading" className="bg-[#eff5ff]">
+        <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 py-8 sm:py-12 lg:py-14">
+          <div className="w-full min-w-0 md:w-3/5 lg:max-w-[38rem]">
+            <div className="relative flex min-h-20 items-center sm:min-h-28 md:min-h-0">
+              <h1
+                id="home-heading"
+                className="relative z-[1] max-w-[65%] text-[clamp(1.2rem,5.95vw,1.85rem)] leading-[1.36] font-bold tracking-[-0.045em] break-keep text-slate-900 sm:text-3xl md:max-w-none lg:text-[2.25rem]"
+              >
+                {lang === 'ko' ? (
+                  <>
+                    필요한 <span className="text-primary">생활 서비스</span>를
+                    <br className="md:hidden" /> 찾아보세요
+                  </>
+                ) : (
+                  dict.homePage.heading
+                )}
+              </h1>
+              <Image
+                className="pointer-events-none absolute right-0 w-[35%] max-w-48 md:hidden"
+                src="/neighborhood.svg"
+                width={480}
+                height={310}
+                alt=""
+              />
+            </div>
+            <p className="mt-2 mb-5 text-sm text-slate-600 sm:mb-6 sm:text-base">
+              {dict.homePage.totalServicesTemplate.replace(
+                '{count}',
+                services.length.toLocaleString(
+                  lang === 'ko' ? 'ko-KR' : 'en-US',
+                ),
+              )}
+            </p>
+            {lang === 'ko' ? (
+              <>
+                <SearchBar
+                  services={getServiceSearchItems(services)}
+                  label={dict.homePage.searchLabel}
+                  prominent
+                />
+                <nav
+                  aria-label="상황별 확인 목록"
+                  className="mt-4 grid grid-cols-5 items-center sm:flex sm:justify-between sm:gap-1 md:grid lg:flex"
+                >
+                  {checklistLinks.map(([slug, label, Icon]) => (
+                    <Link
+                      key={slug}
+                      href={`/guides/${slug}`}
+                      className="group focus-visible:ring-ring hover:text-primary inline-flex min-h-11 flex-col items-center justify-center gap-1.5 rounded-md py-1 text-[clamp(.6875rem,3.35vw,.875rem)] font-medium tracking-tight text-slate-700 outline-none focus-visible:ring-2 sm:flex-row sm:px-1 sm:text-sm md:flex-col lg:flex-row"
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        className="size-5 text-blue-600 transition-transform group-hover:-translate-y-0.5 sm:size-[18px]"
+                        strokeWidth={1.8}
+                      />
+                      {label}
+                    </Link>
+                  ))}
+                </nav>
+              </>
+            ) : (
+              <p className="text-sm text-slate-600">
+                {dict.search.koOnlyNotice}
+              </p>
+            )}
+          </div>
+          <Image
+            className="pointer-events-none hidden w-[38%] max-w-[26rem] md:block"
+            src="/neighborhood.svg"
+            width={480}
+            height={310}
+            alt=""
           />
         </div>
       </section>
-
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-10 sm:py-16">
-        <section aria-label={dict.homePage.searchLabel} className="max-w-3xl">
-          {lang === 'ko' ? (
-            <SearchBar
-              services={getServiceSearchItems(services)}
-              label={dict.homePage.searchLabel}
-            />
-          ) : (
-            <p className="border-primary/40 text-muted-foreground border-l-2 pl-3 text-sm">
-              {dict.search.koOnlyNotice}
-            </p>
-          )}
-          <p className="text-muted-foreground mt-3 text-sm">
-            {dict.homePage.totalServicesTemplate.replace(
-              '{count}',
-              services.length.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US'),
-            )}
-          </p>
-          {lang === 'ko' && (
-            <nav
-              aria-label="상황별 확인 목록"
-              className="mt-3 flex flex-wrap items-center gap-x-4 text-sm"
-            >
-              <span className="font-semibold">확인 목록</span>
-              {checklistLinks.map(([slug, label]) => (
-                <Link
-                  key={slug}
-                  href={`/guides/${slug}`}
-                  className="text-primary focus-visible:ring-ring inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 focus-visible:ring-2"
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          )}
-        </section>
-
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-semibold">
-              {dict.homePage.categoriesHeading}
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              {dict.homePage.categoriesDescription}
-            </p>
-          </div>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pb-12 sm:gap-10 sm:pb-16">
+        <HeroGuideCarousel
+          guides={heroGuides}
+          lang={lang}
+          dict={dict.homePage}
+        />
+        <section className="flex flex-col gap-5">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            {dict.homePage.categoriesHeading}
+          </h2>
           <CategoryNav
             categories={categories}
             lang={lang}

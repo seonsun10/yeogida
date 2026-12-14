@@ -16,14 +16,17 @@ const VISIBLE_RESULTS = 6;
 export function SearchBar({
   services,
   label,
+  prominent = false,
 }: {
   services: ServiceSearchItem[];
   label?: string;
+  prominent?: boolean;
 }) {
   const router = useRouter();
   const listboxId = useId();
   const inputId = useId();
   const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const searchIndex = useMemo(
@@ -35,7 +38,7 @@ export function SearchBar({
     return searchServices(searchIndex, query);
   }, [searchIndex, query]);
 
-  const isOpen = query.trim().length > 0;
+  const isOpen = focused && query.trim().length > 0;
   const activeOptionId =
     activeIndex >= 0 && activeIndex < results.length
       ? `${listboxId}-option-${activeIndex}`
@@ -71,32 +74,53 @@ export function SearchBar({
   }
 
   return (
-    <div className="relative z-10 w-full max-w-2xl">
-      {label && (
+    <div
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setFocused(false);
+          setActiveIndex(-1);
+        }
+      }}
+      className="relative z-10 w-full max-w-2xl"
+    >
+      {label && !prominent && (
         <label htmlFor={inputId} className="mb-2 block text-sm font-medium">
           {label}
         </label>
       )}
       <div className="relative">
-        <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2" />
+        <SearchIcon
+          aria-hidden="true"
+          className={
+            prominent
+              ? 'text-primary pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2'
+              : 'text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2'
+          }
+        />
         <Input
           id={inputId}
           type="search"
-          placeholder="예: 야간 약국, 법률 상담, 월세 지원"
+          placeholder="야간 약국, 법률 상담 등 검색"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
             setActiveIndex(-1);
           }}
           onKeyDown={handleKeyDown}
+          onClick={() => setFocused(true)}
           aria-label={label ?? '서비스 검색'}
           role="combobox"
           aria-expanded={isOpen}
-          aria-controls={results.length > 0 ? listboxId : undefined}
+          aria-controls={isOpen && results.length > 0 ? listboxId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={activeOptionId}
           autoComplete="off"
-          className="bg-background h-12 rounded-lg border pl-11 text-base shadow-none focus-visible:ring-2"
+          className={
+            prominent
+              ? 'focus-visible:border-primary h-14 rounded-xl border-2 border-blue-500 bg-white pr-4 pl-14 text-base placeholder:text-slate-500 focus-visible:ring-blue-200 md:text-base lg:h-16'
+              : 'bg-background h-12 rounded-lg border pl-11 text-base shadow-none focus-visible:ring-2'
+          }
         />
       </div>
       <p role="status" className="sr-only">
@@ -113,7 +137,7 @@ export function SearchBar({
               role="listbox"
               aria-label="검색 결과"
               className="divide-y overflow-y-auto overscroll-contain"
-              style={{ maxHeight: `${VISIBLE_RESULTS * 3.75}rem` }}
+              style={{ maxHeight: `min(${VISIBLE_RESULTS * 3.75}rem, 45dvh)` }}
             >
               {results.map((service, index) => (
                 <li key={service.id} role="presentation">

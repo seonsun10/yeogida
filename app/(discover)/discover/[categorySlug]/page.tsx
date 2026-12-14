@@ -82,7 +82,7 @@ export default async function DiscoverCategoryPage({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-12">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-7 sm:gap-8 sm:py-10">
       <script {...jsonLdScriptProps(jsonLd)} />
 
       <Link
@@ -93,10 +93,10 @@ export default async function DiscoverCategoryPage({
         전체 카테고리
       </Link>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex items-start gap-4">
         <div
           aria-hidden
-          className="flex size-12 items-center justify-center rounded-sm"
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl"
           style={{
             backgroundColor: `${category.color}1a`,
             color: category.color,
@@ -117,25 +117,29 @@ export default async function DiscoverCategoryPage({
         </div>
       </div>
 
-      {category.intro && (
-        <p className="bg-muted/30 text-foreground/90 max-w-3xl rounded-sm border p-4 text-sm leading-relaxed">
-          {category.intro}
-        </p>
-      )}
-
       <DiscoverSearchBar sites={getSiteSearchItems(sites)} />
-      {discoverSelectionCriteria[categorySlug] && (
-        <section className="flex max-w-3xl flex-col gap-3 border-t pt-8">
-          <h2 className="text-lg font-bold">이 카테고리에서 고를 때</h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
-            {discoverSelectionCriteria[categorySlug].map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
+      {(category.intro || discoverSelectionCriteria[categorySlug]) && (
+        <details className="group bg-card rounded-lg border">
+          <summary className="text-primary flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold">
+            {category.name} 사이트 고르는 법
+            <ChevronLeft
+              aria-hidden
+              className="size-4 -rotate-90 transition-transform group-open:rotate-90"
+            />
+          </summary>
+          <div className="text-foreground/85 space-y-4 px-4 pb-5 text-sm leading-7 break-keep sm:px-5">
+            {category.intro && <p>{category.intro}</p>}
+            {discoverSelectionCriteria[categorySlug] && (
+              <ul className="marker:text-primary list-disc space-y-1 pl-5">
+                {discoverSelectionCriteria[categorySlug].map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </details>
       )}
       <DiscoverGuideLinks guides={getDiscoverGuidesForCategory(categorySlug)} />
-
       {sites.length > 0 ? (
         <ServiceGrid
           storageKey={`discover-grid:${categorySlug}`}

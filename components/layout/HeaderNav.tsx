@@ -28,9 +28,9 @@ export function HeaderNav({
   lang,
   dict,
 }: {
-  categories: Category[];
+  categories: Pick<Category, 'slug' | 'name'>[];
   lang: Locale;
-  dict: Dictionary;
+  dict: Pick<Dictionary, 'nav' | 'languageSwitcher'>;
 }) {
   const pathname = usePathname();
   const guidesHref = localeHref(lang, '/guides');
@@ -39,11 +39,11 @@ export function HeaderNav({
   return (
     <>
       {/* 데스크톱: 카테고리를 드롭다운으로 묶어서 상단 탭이 한 줄로 깔끔하게 보이도록 함 */}
-      <nav className="hidden items-center gap-1 text-sm text-muted-foreground md:flex">
+      <nav className="text-muted-foreground hidden items-center gap-1 text-sm md:flex">
         <Link
           href={guidesHref}
           aria-current={isGuidesActive ? 'page' : undefined}
-          className="rounded-md px-3 py-2 outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+          className="hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50 aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground rounded-md px-3 py-2 outline-none focus-visible:ring-3"
         >
           {dict.nav.guides}
         </Link>
@@ -52,7 +52,7 @@ export function HeaderNav({
             render={
               <button
                 type="button"
-                className="inline-flex items-center gap-1 rounded-md px-3 py-2 outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-accent data-popup-open:text-accent-foreground"
+                className="hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50 data-popup-open:bg-accent data-popup-open:text-accent-foreground inline-flex items-center gap-1 rounded-md px-3 py-2 outline-none focus-visible:ring-3"
               />
             }
           >
@@ -87,7 +87,7 @@ export function HeaderNav({
       <Sheet>
         <SheetTrigger
           render={<Button variant="outline" size="icon" />}
-          className="md:hidden"
+          className="size-10 md:hidden"
         >
           <MenuIcon className="size-5" />
           <span className="sr-only">{dict.nav.openMenu}</span>
@@ -105,11 +105,11 @@ export function HeaderNav({
                 />
               }
               nativeButton={false}
-              className="rounded-md px-3 py-2 text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-accent"
+              className="text-foreground hover:bg-accent focus-visible:ring-ring/50 aria-[current=page]:bg-accent flex min-h-11 items-center rounded-md px-3 py-2 outline-none focus-visible:ring-3"
             >
               {dict.nav.guides}
             </SheetClose>
-            <p className="px-3 pt-4 pb-1 text-xs font-medium text-muted-foreground">
+            <p className="text-muted-foreground px-3 pt-4 pb-1 text-xs font-medium">
               {dict.nav.categories}
             </p>
             {categories.map((category) => {
@@ -124,7 +124,7 @@ export function HeaderNav({
                     />
                   }
                   nativeButton={false}
-                  className="rounded-md px-3 py-2 text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-accent"
+                  className="text-foreground hover:bg-accent focus-visible:ring-ring/50 aria-[current=page]:bg-accent flex min-h-11 items-center rounded-md px-3 py-2 outline-none focus-visible:ring-3"
                 >
                   {category.name}
                 </SheetClose>

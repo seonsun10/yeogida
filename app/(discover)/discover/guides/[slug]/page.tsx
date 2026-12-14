@@ -70,7 +70,7 @@ export default async function DiscoverGuidePage({ params }: Props) {
     ],
   };
   return (
-    <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-12">
+    <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-8 [overflow-wrap:anywhere] sm:py-12">
       <script {...jsonLdScriptProps(jsonLd)} />
       <Link
         href="/discover/guides"
@@ -79,7 +79,9 @@ export default async function DiscoverGuidePage({ params }: Props) {
         가이드 전체 보기
       </Link>
       <header className="flex flex-col gap-3 border-b pb-8">
-        <h1 className="text-2xl font-bold text-balance">{guide.title}</h1>
+        <h1 className="text-2xl font-bold text-balance break-keep">
+          {guide.title}
+        </h1>
         <p className="text-muted-foreground leading-relaxed">{guide.summary}</p>
         <p className="text-muted-foreground text-xs">
           여기다 편집 · 작성{' '}
@@ -92,18 +94,10 @@ export default async function DiscoverGuidePage({ params }: Props) {
       <p className="leading-relaxed">{guide.introduction}</p>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold">목적별로 먼저 비교해 보세요</h2>
-        <p className="text-muted-foreground text-xs sm:hidden">
-          표를 좌우로 밀면 확인할 조건까지 볼 수 있어요.
-        </p>
-        <div
-          role="region"
-          aria-label="목적별 비교표"
-          tabIndex={0}
-          className="focus-visible:ring-ring overflow-x-auto rounded-lg border outline-none focus-visible:ring-2"
-        >
-          <table className="w-full text-left text-sm leading-relaxed">
+        <div className="overflow-hidden rounded-lg border">
+          <table className="block w-full text-left text-sm leading-relaxed [overflow-wrap:anywhere] break-keep sm:table">
             <caption className="sr-only">목적에 따른 선택과 확인사항</caption>
-            <thead className="bg-muted/30">
+            <thead className="bg-muted/30 max-sm:sr-only">
               <tr>
                 {['하려는 일', '먼저 살펴볼 곳', '확인할 것'].map((label) => (
                   <th
@@ -116,14 +110,36 @@ export default async function DiscoverGuidePage({ params }: Props) {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block divide-y sm:table-row-group">
               {guide.comparison.map((row) => (
-                <tr key={row.need} className="border-t">
-                  <th scope="row" className="p-3 font-normal">
+                <tr
+                  key={row.need}
+                  className="block space-y-2 p-4 sm:table-row sm:space-y-0 sm:border-t sm:p-0"
+                >
+                  <th
+                    scope="row"
+                    className="block font-bold sm:table-cell sm:p-3 sm:font-normal"
+                  >
                     {row.need}
                   </th>
-                  <td className="p-3">{row.choice}</td>
-                  <td className="p-3">{row.check}</td>
+                  <td className="block sm:table-cell sm:p-3">
+                    <span
+                      className="text-primary mr-2 font-medium sm:hidden"
+                      aria-hidden
+                    >
+                      먼저 살펴볼 곳
+                    </span>
+                    {row.choice}
+                  </td>
+                  <td className="block sm:table-cell sm:p-3">
+                    <span
+                      className="text-primary mr-2 font-medium sm:hidden"
+                      aria-hidden
+                    >
+                      확인할 것
+                    </span>
+                    {row.check}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -136,9 +152,12 @@ export default async function DiscoverGuidePage({ params }: Props) {
           <p className="leading-relaxed">{section.text}</p>
         </section>
       ))}
-      <section className="bg-muted/30 flex flex-col gap-3 rounded-lg border p-4">
-        <h2 className="font-bold">시작 전 확인 목록</h2>
-        <GuideChecklist key={slug} items={guide.checklist} />
+      <section className="bg-muted/20 flex flex-col gap-3 rounded-lg border p-4 sm:p-5">
+        <GuideChecklist
+          key={slug}
+          items={guide.checklist}
+          title="시작 전 확인 목록"
+        />
       </section>
       <section className="flex flex-col gap-3 border-t pt-8">
         <h2 className="text-xl font-bold">확인한 공식 자료</h2>
@@ -163,7 +182,7 @@ export default async function DiscoverGuidePage({ params }: Props) {
       </section>
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-bold">이 글에서 살펴본 사이트</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-4">
           {sites.map((site) => (
             <SiteCard key={site.slug} site={site} />
           ))}

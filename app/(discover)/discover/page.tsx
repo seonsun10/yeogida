@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import { DiscoverCategoryNav } from '@/components/discover/CategoryNav';
 import { DiscoverSearchBar } from '@/components/discover/SearchBar';
@@ -33,44 +34,37 @@ export default async function DiscoverHomePage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <h1 className="sr-only">여기다 — 분야를 가리지 않는 사이트 모음</h1>
-
-      <section className="border-border relative overflow-hidden border-b">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,var(--primary)_0%,transparent_60%)] opacity-[0.12]"
-        />
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-7 px-4 py-20 text-center sm:py-28">
-          <span className="border-primary/20 bg-primary/5 text-primary inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-semibold">
-            여기다
-          </span>
-          <p className="max-w-xl text-3xl leading-tight font-bold text-balance break-keep sm:text-5xl">
-            {DISCOVER_SITE_TAGLINE}
-          </p>
-          <DiscoverSearchBar sites={getSiteSearchItems(sites)} />
-          {sites.length > 0 && (
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="bg-muted text-muted-foreground rounded-full px-3 py-1 text-sm">
-                사이트{' '}
-                <span className="text-foreground font-semibold">
-                  {sites.length}
-                </span>
-                개
-              </span>
-              <span className="bg-muted text-muted-foreground rounded-full px-3 py-1 text-sm">
-                카테고리{' '}
-                <span className="text-foreground font-semibold">
-                  {categories.length}
-                </span>
-                개
-              </span>
+      <section className="bg-[#f3efff]">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 py-8 sm:py-12">
+          <div className="w-full min-w-0 md:w-3/5">
+            <div className="relative flex min-h-24 items-center md:min-h-0">
+              <h1 className="max-w-[62%] text-[clamp(1.35rem,5.8vw,1.85rem)] leading-[1.36] font-bold tracking-[-0.045em] text-balance break-keep sm:text-3xl md:max-w-none lg:text-[2.25rem]">
+                {DISCOVER_SITE_TAGLINE}
+              </h1>
+              <Image
+                width={440}
+                height={280}
+                alt=""
+                src="/discover-window.svg"
+                className="absolute right-0 w-[38%] max-w-48 md:hidden"
+              />
             </div>
-          )}
+            <p className="mt-2 mb-5 text-sm text-slate-600 sm:mb-6 sm:text-base">
+              {categories.length}개 분야에서 {sites.length}개 사이트를 골랐어요.
+            </p>
+            <DiscoverSearchBar sites={getSiteSearchItems(sites)} />
+          </div>
+          <Image
+            width={440}
+            height={280}
+            alt=""
+            src="/discover-window.svg"
+            className="hidden w-[38%] max-w-[25rem] md:block"
+          />
         </div>
       </section>
-
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-16 px-4 py-16">
-        <DiscoverGuideLinks guides={getDiscoverGuides()} />
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-9 px-4 pt-6 pb-12 sm:gap-10 sm:pt-7 sm:pb-16">
+        <DiscoverGuideLinks guides={getDiscoverGuides()} maxItems={3} compact />
         <section className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <h2 className="text-xl font-semibold">카테고리별로 둘러보기</h2>
@@ -80,7 +74,14 @@ export default async function DiscoverHomePage() {
           </div>
           {categories.length > 0 ? (
             <DiscoverCategoryNav
-              categories={categories}
+              categories={categories.map(
+                ({ slug, name, description, color }) => ({
+                  slug,
+                  name,
+                  description,
+                  color,
+                }),
+              )}
               siteCounts={siteCounts}
             />
           ) : (

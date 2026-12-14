@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { DirectoryThumbnail } from '@/components/DirectoryThumbnail';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -23,57 +23,48 @@ export function SiteCard({
       href={`/discover/site/${site.slug}`}
       className="group focus-visible:ring-ring/50 block h-full rounded-sm outline-none focus-visible:ring-3"
     >
-      <Card className="group-hover:ring-primary/30 h-full py-0 transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-lg">
-        <div
-          className="relative -mt-px aspect-[2.4/1] w-full shrink-0 overflow-hidden rounded-t-sm"
-          style={{
-            backgroundImage: `linear-gradient(135deg, ${accentColor}33, ${accentColor}0d)`,
-          }}
-        >
+      <Card className="group-hover:border-primary/40 h-full gap-3 rounded-lg border shadow-none ring-0 transition-colors sm:[--card-spacing:--spacing(5)]">
+        <CardHeader className="flex items-center gap-3">
           {thumbnail ? (
-            <Image
-              src={thumbnail}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="object-contain"
-            />
+            <DirectoryThumbnail src={thumbnail} />
           ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <DiscoverCategoryIcon
-                categorySlug={site.categorySlug}
-                aria-hidden
-                className="size-9 transition-transform duration-200 group-hover:scale-110"
-                style={{ color: accentColor }}
-                strokeWidth={1.75}
-              />
-            </div>
-          )}
-        </div>
-        <CardHeader className="pt-4">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {category && !hideCategoryBadge && (
-              <Badge variant="secondary">{category.name}</Badge>
-            )}
-            {site.badges.map((badge) => (
-              <Badge key={badge} variant="outline">
-                {badge}
-              </Badge>
-            ))}
-          </div>
-          <h3 className="flex items-center gap-1 text-base font-semibold">
-            {site.name}
-            <ArrowUpRight
+            <DiscoverCategoryIcon
+              categorySlug={site.categorySlug}
               aria-hidden
-              className="text-muted-foreground/50 group-hover:text-primary size-4 shrink-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="size-10 shrink-0"
+              style={{ color: accentColor }}
             />
-          </h3>
+          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 empty:hidden">
+              {category && !hideCategoryBadge && (
+                <Badge variant="secondary">{category.name}</Badge>
+              )}
+              {site.badges.map((badge) => (
+                <Badge key={badge} variant="outline">
+                  {badge}
+                </Badge>
+              ))}
+            </div>
+
+            <h3 className="group-hover:text-primary text-base leading-snug font-bold tracking-tight [overflow-wrap:anywhere] break-keep sm:text-lg">
+              {site.name}
+            </h3>
+            {site.source !== site.name && (
+              <p className="text-muted-foreground text-xs [overflow-wrap:anywhere]">
+                {site.source}
+              </p>
+            )}
+          </div>
+          <ArrowUpRight
+            aria-hidden
+            className="text-muted-foreground group-hover:text-primary size-4 shrink-0 self-start"
+          />
         </CardHeader>
-        <CardContent className="pb-4">
-          <p className="text-muted-foreground line-clamp-2 text-sm">
+        <CardContent>
+          <p className="text-muted-foreground text-sm leading-relaxed [overflow-wrap:anywhere] break-keep">
             {site.summary}
           </p>
-          <p className="text-muted-foreground/70 mt-2 text-xs">{site.source}</p>
         </CardContent>
       </Card>
     </Link>

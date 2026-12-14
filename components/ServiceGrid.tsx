@@ -130,7 +130,7 @@ export function ServiceGrid({
     const targetPage = Math.min(Math.max(nextPage, 1), totalPages);
     setSelectedPage(targetPage);
     requestAnimationFrame(() => {
-      gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      gridRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
       try {
         sessionStorage.setItem(
           storageKey,

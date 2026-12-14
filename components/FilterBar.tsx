@@ -22,8 +22,7 @@ export function FilterBar({ dict }: { dict: Dictionary['filterBar'] }) {
       params.set(key, '1');
     }
     const query = params.toString();
-    router.push(query ? `${pathname}?${query}` : pathname);
-    router.refresh();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
 
   return (

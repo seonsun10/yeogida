@@ -23,7 +23,7 @@ import type { SiteCategory } from '@/types/site';
 export function DiscoverCategoryPills({
   categories,
 }: {
-  categories: SiteCategory[];
+  categories: Pick<SiteCategory, 'slug' | 'name'>[];
 }) {
   const pathname = usePathname();
 
@@ -35,7 +35,7 @@ export function DiscoverCategoryPills({
           render={
             <button
               type="button"
-              className="hidden items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:border-primary/40 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:border-primary/40 data-popup-open:text-foreground md:inline-flex"
+              className="border-border text-muted-foreground hover:border-primary/40 hover:text-foreground focus-visible:ring-ring/50 data-popup-open:border-primary/40 data-popup-open:text-foreground hidden items-center gap-1 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 md:inline-flex"
             />
           }
         >
@@ -69,7 +69,7 @@ export function DiscoverCategoryPills({
       <Sheet>
         <SheetTrigger
           render={<Button variant="outline" size="icon" />}
-          className="md:hidden"
+          className="size-10 md:hidden"
         >
           <MenuIcon className="size-5" />
           <span className="sr-only">카테고리 메뉴 열기</span>
@@ -91,7 +91,7 @@ export function DiscoverCategoryPills({
                     />
                   }
                   nativeButton={false}
-                  className="rounded-md px-3 py-2 text-foreground outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-accent"
+                  className="text-foreground hover:bg-accent focus-visible:ring-ring/50 aria-[current=page]:bg-accent flex min-h-11 items-center rounded-md px-3 py-2 outline-none focus-visible:ring-3"
                 >
                   {category.name}
                 </SheetClose>

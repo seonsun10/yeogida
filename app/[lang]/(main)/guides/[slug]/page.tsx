@@ -167,7 +167,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-12">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-8 [overflow-wrap:anywhere] sm:py-12">
       <script {...jsonLdScriptProps(article)} />
       <Link
         href={localeHref(lang, '/guides')}
@@ -186,7 +186,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
             {category.name}
           </span>
         )}
-        <h1 className="text-2xl font-bold text-balance">
+        <h1 className="text-2xl font-bold text-balance break-keep">
           {resolvedGuide.title}
         </h1>
         <p className="text-muted-foreground text-base leading-relaxed">
@@ -222,9 +222,12 @@ export default async function GuidePage({ params }: GuidePageProps) {
       </div>
 
       {review && (
-        <section className="bg-muted/30 flex flex-col gap-3 rounded-lg border p-4">
-          <h2 className="font-bold">단계별 확인 목록</h2>
-          <GuideChecklist key={slug} items={review.checklist} />
+        <section className="bg-muted/20 flex flex-col gap-3 rounded-lg border p-4 sm:p-5">
+          <GuideChecklist
+            key={slug}
+            items={review.checklist}
+            title="단계별 확인 목록"
+          />
           <p className="text-muted-foreground text-xs">
             준비 목록·공식 근거 확인{' '}
             <time dateTime={review.reviewedAt}>{review.reviewedAt}</time>
@@ -416,22 +419,20 @@ function renderBlock(
       );
     case 'services':
       return (
-        <div className="bg-muted/30 flex flex-col gap-3 rounded-lg border p-4">
-          {block.intro && (
-            <p className="text-muted-foreground text-sm font-semibold">
-              {block.intro}
-            </p>
-          )}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="min-w-0 space-y-3">
+          {block.intro && <p className="text-base font-bold">{block.intro}</p>}
+          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
             {block.services.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                lang={lang}
-                dict={serviceDict}
-              />
+              <li key={service.id}>
+                <ServiceCard
+                  inGuide
+                  service={service}
+                  lang={lang}
+                  dict={serviceDict}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       );
   }

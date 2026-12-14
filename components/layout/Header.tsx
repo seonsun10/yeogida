@@ -8,12 +8,14 @@ import { HeaderNav } from './HeaderNav';
 import { LangSwitcher } from './LangSwitcher';
 
 export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const categories = getAllCategories().map((c) => resolveCategoryForLocale(c, lang));
+  const categories = getAllCategories().map((c) =>
+    resolveCategoryForLocale(c, lang),
+  );
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
+    <header className="bg-background/80 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 border-b backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <Link
             href={localeHref(lang, '/')}
             className="flex shrink-0 items-center gap-1.5 text-lg font-bold tracking-tight"
@@ -21,9 +23,9 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             <Image
               src="/yeogida.png"
               alt=""
-              width={512}
-              height={652}
-              priority
+              width={25}
+              height={32}
+              preload
               className="h-8 w-auto"
             />
             <span>
@@ -32,16 +34,26 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           </Link>
           <Link
             href="/discover"
-            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground outline-none transition-colors hover:border-primary/40 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="border-border text-muted-foreground hover:border-primary/40 hover:text-foreground focus-visible:ring-ring/50 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-3 sm:px-2.5"
           >
-            <span className="hidden sm:inline">{dict.nav.discoverLinkFull}</span>
+            <span className="hidden sm:inline">
+              {dict.nav.discoverLinkFull}
+            </span>
             <span className="sm:hidden">{dict.nav.discoverLinkShort}</span>
             <ArrowRightIcon className="size-3.5" />
           </Link>
         </div>
         <div className="flex items-center gap-3">
-          <HeaderNav categories={categories} lang={lang} dict={dict} />
-          <LangSwitcher lang={lang} label={dict.languageSwitcher.label} className="hidden sm:flex" />
+          <HeaderNav
+            categories={categories.map(({ slug, name }) => ({ slug, name }))}
+            lang={lang}
+            dict={{ nav: dict.nav, languageSwitcher: dict.languageSwitcher }}
+          />
+          <LangSwitcher
+            lang={lang}
+            label={dict.languageSwitcher.label}
+            className="hidden sm:flex"
+          />
         </div>
       </div>
     </header>

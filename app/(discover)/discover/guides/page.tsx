@@ -19,12 +19,11 @@ export default function DiscoverGuidesPage() {
       >
         사이트 둘러보기
       </Link>
-      <div className="flex flex-col gap-3">
+      <div className="flex max-w-2xl flex-col gap-3">
         <h1 className="text-2xl font-bold">사이트 선택·활용 가이드</h1>
         <p className="text-muted-foreground leading-relaxed">
           여행 경비를 비교하거나 모임 장소를 고를 때 어떤 사이트를 먼저 열어야
-          할까요? 상황별 비교표에서 후보를 고르고 확인 목록에 하나씩 체크해
-          보세요.
+          할까요? 상황별 비교 기준과 확인할 항목을 차례로 정리했어요.
         </p>
       </div>
       <DiscoverGuideLinks guides={getDiscoverGuides()} />

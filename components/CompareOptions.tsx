@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowRight, Scale } from 'lucide-react';
 import { useState } from 'react';
 
 type Option = {
@@ -33,77 +34,83 @@ export function CompareOptions({
   ];
 
   return (
-    <section className="flex min-w-0 flex-col gap-4 border-t pt-6">
-      <h2 className="text-lg font-bold">
-        {english ? 'Compare services' : '같은 분야에서 비교하기'}
-      </h2>
-      {alternatives.length > 1 && (
-        <label className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center">
-          <span className="shrink-0">
-            {english ? 'Compare with' : '비교할 대상'}
-          </span>
-          <select
-            className="bg-background focus-visible:ring-ring min-h-11 max-w-full min-w-0 truncate rounded-md border px-3 focus-visible:ring-2"
-            value={other.href}
-            onChange={(event) => setSelected(event.target.value)}
-          >
-            {alternatives.map((item) => (
-              <option key={item.href} value={item.href}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div className="overflow-hidden rounded-lg border" aria-live="polite">
-        <table className="w-full table-fixed text-left text-sm leading-relaxed [overflow-wrap:anywhere]">
-          <caption className="sr-only">
-            {english ? 'Comparison' : '항목별 비교'}
-          </caption>
-          <thead className="bg-muted/40">
-            <tr>
-              <th
-                scope="col"
-                className={
-                  english
-                    ? 'w-20 p-2 sm:w-24 sm:p-3'
-                    : 'w-14 p-2 sm:w-20 sm:p-3'
-                }
+    <section className="border-t pt-8">
+      <div className="bg-muted/20 overflow-hidden rounded-lg border">
+        <div className="bg-background flex flex-col gap-3 border-b p-4 sm:grid sm:grid-cols-2 sm:items-center">
+          <div className="flex items-center gap-2 break-keep">
+            <span className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-full">
+              <Scale aria-hidden="true" className="size-4" />
+            </span>
+            <div>
+              <h2 className="text-base font-bold">
+                {english ? 'Compare services' : '같은 분야에서 비교하기'}
+              </h2>
+              <p className="text-muted-foreground text-xs">
+                {english
+                  ? 'See the differences before you choose.'
+                  : '내 상황에 맞는 기준을 나란히 확인하세요.'}
+              </p>
+            </div>
+          </div>
+          {alternatives.length > 1 && (
+            <label className="text-muted-foreground flex min-w-0 items-center gap-2 text-sm">
+              <span className="sr-only">
+                {english ? 'Compare with' : '비교할 대상'}
+              </span>
+              <select
+                className="border-input bg-background text-foreground focus-visible:ring-ring h-11 w-full max-w-full min-w-0 truncate rounded-md border px-3 pr-8 text-sm focus-visible:ring-2"
+                value={other.href}
+                onChange={(event) => setSelected(event.target.value)}
               >
-                {english ? 'Item' : '항목'}
-              </th>
-              <th scope="col" className="p-2 sm:p-3">
-                {current.name}
-              </th>
-              <th scope="col" className="p-2 sm:p-3">
-                <Link
-                  className="text-primary underline underline-offset-4"
-                  href={other.href}
-                >
-                  {other.name}
-                </Link>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(
-              ([label, left, right]) =>
-                left &&
-                right && (
-                  <tr key={label} className="border-t align-top">
-                    <th
-                      scope="row"
-                      className="text-muted-foreground p-2 font-medium sm:p-3"
-                    >
-                      {label}
-                    </th>
-                    <td className="p-2 sm:p-3">{left}</td>
-                    <td className="p-2 sm:p-3">{right}</td>
-                  </tr>
-                ),
-            )}
-          </tbody>
-        </table>
+                {alternatives.map((item) => (
+                  <option key={item.href} value={item.href}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        <div className="bg-border grid grid-cols-2 gap-px" aria-live="polite">
+          <div className="bg-background px-4 py-3">
+            <p className="text-muted-foreground text-xs">
+              {english ? 'Currently viewing' : '현재 보고 있는 서비스'}
+            </p>
+            <p className="mt-1 text-sm font-bold break-words">{current.name}</p>
+          </div>
+          <div className="bg-background px-4 py-3">
+            <p className="text-muted-foreground text-xs">
+              {english ? 'Compare with' : '비교할 서비스'}
+            </p>
+            <Link
+              className="text-primary mt-1 inline-flex text-sm font-bold break-words underline-offset-4 hover:underline"
+              href={other.href}
+            >
+              {other.name}
+              <ArrowRight
+                aria-hidden="true"
+                className="mt-0.5 ml-1 size-3.5 shrink-0"
+              />
+            </Link>
+          </div>
+        </div>
+        <dl className="bg-background" aria-live="polite">
+          {rows.map(
+            ([label, left, right]) =>
+              left &&
+              right && (
+                <div key={label} className="border-b px-4 py-3 last:border-b-0">
+                  <dt className="text-muted-foreground mb-2 text-xs font-medium">
+                    {label}
+                  </dt>
+                  <dd className="grid grid-cols-2 text-sm leading-relaxed [overflow-wrap:anywhere] break-keep">
+                    <span className="pr-4">{left}</span>
+                    <span className="border-l pl-4">{right}</span>
+                  </dd>
+                </div>
+              ),
+          )}
+        </dl>
       </div>
     </section>
   );
