@@ -316,10 +316,10 @@ export const guideTranslationsEnPart3: Record<string, GuideTranslation> = {
         type: 'services',
         intro: 'Services mentioned in this guide',
         slugs: [
-          'koroad-safedriving',
+          'safe-driving-integrated-civil-service',
           'kotsa-inspection-reservation',
           'ex-hipass',
-          'k-pass-transit-card',
+          'k-pass-transit-benefit',
         ],
       },
     ],

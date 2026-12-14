@@ -15,8 +15,16 @@ import {
   getAllServices,
   resolveCategoryForLocale,
 } from '@/lib/services';
+import { getServiceSearchItems } from '@/lib/search';
 
 const HERO_GUIDE_COUNT = 8;
+const checklistLinks = [
+  ['moving-admin-checklist', '이사 준비'],
+  ['public-institution-job-search-guide', '공공기관 채용'],
+  ['school-and-university-information-check-guide', '학교 비교'],
+  ['forest-and-national-park-reservation-guide', '휴양림 예약'],
+  ['volunteer-activity-search-and-record-guide', '봉사활동'],
+];
 
 export default async function Home({
   params,
@@ -38,13 +46,18 @@ export default async function Home({
     },
     {},
   );
-  const heroGuides = getAllGuides()
-    .slice(0, HERO_GUIDE_COUNT)
-    .map((guide) => resolveGuideForLocale(guide, lang));
-  const guides = getAllGuides()
+  const availableGuides = getAllGuides()
     .filter((guide) => lang !== 'en' || getGuideTranslation(guide.slug))
-    .slice(0, 4)
     .map((guide) => resolveGuideForLocale(guide, lang));
+  const heroGuides = availableGuides
+    .slice(0, HERO_GUIDE_COUNT)
+    .map(({ slug, title, summary, categorySlug }) => ({
+      slug,
+      title,
+      summary,
+      categorySlug,
+    }));
+  const guides = availableGuides.slice(HERO_GUIDE_COUNT, HERO_GUIDE_COUNT + 4);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -64,7 +77,10 @@ export default async function Home({
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-10 sm:py-16">
         <section aria-label={dict.homePage.searchLabel} className="max-w-3xl">
           {lang === 'ko' ? (
-            <SearchBar services={services} label={dict.homePage.searchLabel} />
+            <SearchBar
+              services={getServiceSearchItems(services)}
+              label={dict.homePage.searchLabel}
+            />
           ) : (
             <p className="border-primary/40 text-muted-foreground border-l-2 pl-3 text-sm">
               {dict.search.koOnlyNotice}
@@ -76,6 +92,23 @@ export default async function Home({
               services.length.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US'),
             )}
           </p>
+          {lang === 'ko' && (
+            <nav
+              aria-label="상황별 확인 목록"
+              className="mt-3 flex flex-wrap items-center gap-x-4 text-sm"
+            >
+              <span className="font-semibold">확인 목록</span>
+              {checklistLinks.map(([slug, label]) => (
+                <Link
+                  key={slug}
+                  href={`/guides/${slug}`}
+                  className="text-primary focus-visible:ring-ring inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 focus-visible:ring-2"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          )}
         </section>
 
         <section className="flex flex-col gap-4">

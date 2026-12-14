@@ -4,12 +4,18 @@ import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { AdSlot } from '@/components/AdSlot';
 import { Disclaimer } from '@/components/Disclaimer';
-import { ServiceCard } from '@/components/ServiceCard';
+import { CompareOptions } from '@/components/CompareOptions';
 import { ServiceDetail } from '@/components/ServiceDetail';
 import { EditorialNotes } from '@/components/EditorialNotes';
 import { serviceNotes } from '@/lib/editorial-notes';
+import { comparisonCandidates } from '@/lib/comparison';
+import { getServiceCostLabel } from '@/lib/service-badges';
 import { getDictionary } from '@/lib/dictionaries';
-import { getGuidesByServiceSlug, resolveGuideForLocale } from '@/lib/guides';
+import {
+  getGuidesByServiceSlug,
+  getGuideTranslation,
+  resolveGuideForLocale,
+} from '@/lib/guides';
 import { DEFAULT_LOCALE, isLocale, localeHref } from '@/lib/i18n';
 import { breadcrumbList, jsonLdScriptProps } from '@/lib/json-ld';
 import {
@@ -21,8 +27,6 @@ import {
   resolveServiceForLocale,
 } from '@/lib/services';
 import { getSiteUrl } from '@/lib/site-url';
-
-const RELATED_SERVICE_LIMIT = 3;
 
 const DISCLAIMER_CATEGORIES = ['health', 'legal-admin', 'rights-remedy'];
 
@@ -108,14 +112,32 @@ export default async function ServicePage({ params }: ServicePageProps) {
   const dict = await getDictionary(lang);
 
   const categoryServices = await getServicesByCategory(service.categorySlug);
-  const relatedServices = categoryServices
-    .filter((item) => item.slug !== service.slug)
-    .slice(0, RELATED_SERVICE_LIMIT)
-    .map((item) => resolveServiceForLocale(item, lang));
+  function comparison(item: typeof resolvedService) {
+    return {
+      name: item.name,
+      href: localeHref(lang, `/service/${item.slug}`),
+      summary: item.summary,
+      source: item.source,
+      hours: item.hours,
+      cost: getServiceCostLabel(item, lang, dict.service),
+    };
+  }
   const category = getCategoryBySlug(service.categorySlug);
-  const relatedGuides = getGuidesByServiceSlug(service.slug).map((guide) =>
-    resolveGuideForLocale(guide, lang),
+  const relatedGuides = getGuidesByServiceSlug(service.slug)
+    .filter((guide) => lang === 'ko' || getGuideTranslation(guide.slug))
+    .map((guide) => resolveGuideForLocale(guide, lang));
+  const mentioned = relatedGuides.flatMap((guide) =>
+    guide.blocks.flatMap((block) =>
+      block.type === 'services' ? block.slugs : [],
+    ),
   );
+  const relatedServices = comparisonCandidates(
+    service,
+    categoryServices,
+    mentioned,
+  )
+    .filter((item) => lang === 'ko' || item.i18n?.en)
+    .map((item) => comparison(resolveServiceForLocale(item, lang)));
   const resolvedCategory = category
     ? resolveCategoryForLocale(category, lang)
     : undefined;
@@ -131,6 +153,9 @@ export default async function ServicePage({ params }: ServicePageProps) {
         name: resolvedService.name,
         description: resolvedService.summary,
         url: pageUrl,
+        image: resolvedService.thumbnail
+          ? new URL(resolvedService.thumbnail, siteUrl).href
+          : undefined,
         inLanguage: dict.site.htmlLang,
         serviceType: resolvedCategory?.name,
         areaServed: {
@@ -206,23 +231,12 @@ export default async function ServicePage({ params }: ServicePageProps) {
         </div>
       )}
 
-      {relatedServices.length > 0 && (
-        <div className="flex flex-col gap-3 border-t pt-6">
-          <h2 className="text-muted-foreground text-sm font-medium">
-            {dict.service.relatedServicesHeading}
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {relatedServices.map((related) => (
-              <ServiceCard
-                key={related.id}
-                service={related}
-                lang={lang}
-                dict={dict.service}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      <CompareOptions
+        key={slug}
+        current={comparison(resolvedService)}
+        alternatives={relatedServices}
+        english={lang === 'en'}
+      />
 
       <AdSlot className="min-h-[120px] rounded-md border border-dashed" />
     </div>

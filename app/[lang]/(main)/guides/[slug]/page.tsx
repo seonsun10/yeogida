@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
+import { GuideChecklist } from '@/components/GuideChecklist';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ChevronLeft } from 'lucide-react';
@@ -222,12 +223,8 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
       {review && (
         <section className="bg-muted/30 flex flex-col gap-3 rounded-lg border p-4">
-          <h2 className="font-bold">시작하기 전에 준비하세요</h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
-            {review.checklist.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          <h2 className="font-bold">단계별 확인 목록</h2>
+          <GuideChecklist key={slug} items={review.checklist} />
           <p className="text-muted-foreground text-xs">
             준비 목록·공식 근거 확인{' '}
             <time dateTime={review.reviewedAt}>{review.reviewedAt}</time>

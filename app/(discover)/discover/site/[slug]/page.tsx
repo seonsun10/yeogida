@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { AdSlot } from '@/components/AdSlot';
-import { SiteCard } from '@/components/discover/SiteCard';
+import { CompareOptions } from '@/components/CompareOptions';
 import { SiteDetail } from '@/components/discover/SiteDetail';
 import { EditorialNotes } from '@/components/EditorialNotes';
 import { siteNotes } from '@/lib/editorial-notes';
+import { comparisonCandidates } from '@/lib/comparison';
 import { DiscoverGuideLinks } from '@/components/discover/GuideLinks';
 import { getDiscoverGuidesForSite } from '@/lib/discover-guides';
 import { breadcrumbList, jsonLdScriptProps } from '@/lib/json-ld';
@@ -15,8 +16,11 @@ import {
   getSitesByCategory,
 } from '@/lib/sites';
 import { getSiteUrl } from '@/lib/site-url';
+import type { Site } from '@/types/site';
 
-const RELATED_SITE_LIMIT = 3;
+function comparison({ name, summary, source, slug }: Site) {
+  return { name, summary, source, href: `/discover/site/${slug}` };
+}
 
 type DiscoverSitePageProps = {
   params: Promise<{ slug: string }>;
@@ -58,9 +62,12 @@ export default async function DiscoverSitePage({
   if (!site) notFound();
 
   const categorySites = await getSitesByCategory(site.categorySlug);
-  const relatedSites = categorySites
-    .filter((item) => item.slug !== site.slug)
-    .slice(0, RELATED_SITE_LIMIT);
+  const guides = getDiscoverGuidesForSite(slug);
+  const relatedSites = comparisonCandidates(
+    site,
+    categorySites,
+    guides.flatMap((guide) => guide.siteSlugs),
+  ).map(comparison);
   const category = getSiteCategoryBySlug(site.categorySlug);
 
   const siteUrl = getSiteUrl();
@@ -69,10 +76,14 @@ export default async function DiscoverSitePage({
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebSite',
+        '@type': 'WebPage',
         name: site.name,
         description: site.summary,
-        url: site.url,
+        url: pageUrl,
+        image: site.thumbnail
+          ? new URL(site.thumbnail, siteUrl).href
+          : undefined,
+        about: { '@type': 'WebSite', name: site.name, url: site.url },
       },
       breadcrumbList([
         { name: '여기다', url: `${siteUrl}/discover` },
@@ -94,20 +105,13 @@ export default async function DiscoverSitePage({
       <script {...jsonLdScriptProps(jsonLd)} />
       <SiteDetail site={site} category={category} />
       {siteNotes[slug] && <EditorialNotes notes={siteNotes[slug]} />}
-      <DiscoverGuideLinks guides={getDiscoverGuidesForSite(slug)} />
+      <DiscoverGuideLinks guides={guides} />
 
-      {relatedSites.length > 0 && (
-        <div className="border-border flex flex-col gap-3 border-t pt-6">
-          <h2 className="text-muted-foreground text-sm font-medium">
-            같은 카테고리의 다른 사이트
-          </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {relatedSites.map((related) => (
-              <SiteCard key={related.id} site={related} />
-            ))}
-          </div>
-        </div>
-      )}
+      <CompareOptions
+        key={slug}
+        current={comparison(site)}
+        alternatives={relatedSites}
+      />
 
       <AdSlot className="border-border min-h-[120px] rounded-sm border border-dashed" />
     </div>

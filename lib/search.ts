@@ -1,7 +1,12 @@
 import Fuse from 'fuse.js';
 import type { Service } from '@/types/service';
 
-const fuseOptions: ConstructorParameters<typeof Fuse<Service>>[1] = {
+export type ServiceSearchItem = Pick<
+  Service,
+  'id' | 'slug' | 'name' | 'summary' | 'tags'
+>;
+
+const fuseOptions: ConstructorParameters<typeof Fuse<ServiceSearchItem>>[1] = {
   keys: [
     { name: 'name', weight: 0.5 },
     { name: 'summary', weight: 0.3 },
@@ -11,12 +16,25 @@ const fuseOptions: ConstructorParameters<typeof Fuse<Service>>[1] = {
   ignoreLocation: true,
 };
 
-export function createServiceSearchIndex(services: Service[]) {
+export function createServiceSearchIndex(services: ServiceSearchItem[]) {
   return new Fuse(services, fuseOptions);
 }
 
-export function searchServices(services: Service[], query: string): Service[] {
-  if (!query.trim()) return services;
-  const fuse = createServiceSearchIndex(services);
-  return fuse.search(query).map((result) => result.item);
+export function getServiceSearchItems(
+  services: Service[],
+): ServiceSearchItem[] {
+  return services.map(({ id, slug, name, summary, tags }) => ({
+    id,
+    slug,
+    name,
+    summary,
+    tags,
+  }));
+}
+
+export function searchServices(
+  index: Fuse<ServiceSearchItem>,
+  query: string,
+): ServiceSearchItem[] {
+  return index.search(query).map((result) => result.item);
 }

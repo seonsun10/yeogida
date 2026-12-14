@@ -9,6 +9,7 @@ import {
   DISCOVER_SITE_TAGLINE,
 } from '@/lib/discover-constants';
 import { getAllSiteCategories, getAllSites } from '@/lib/sites';
+import { getSiteSearchItems } from '@/lib/site-search';
 
 const FEATURED_SITE_COUNT = 6;
 
@@ -46,7 +47,7 @@ export default async function DiscoverHomePage() {
           <p className="max-w-xl text-3xl leading-tight font-bold text-balance break-keep sm:text-5xl">
             {DISCOVER_SITE_TAGLINE}
           </p>
-          <DiscoverSearchBar sites={sites} />
+          <DiscoverSearchBar sites={getSiteSearchItems(sites)} />
           {sites.length > 0 && (
             <div className="flex flex-wrap items-center justify-center gap-2">
               <span className="bg-muted text-muted-foreground rounded-full px-3 py-1 text-sm">

@@ -31,6 +31,52 @@ export type GuideTranslation = {
 
 export const guides: Guide[] = [
   {
+    slug: 'compare-neighborhood-data',
+    categorySlug: 'public-data',
+    title: '우리 동네에 도서관이 많을까? 공공데이터와 인구 통계로 비교하는 법',
+    summary: '도서관 주소 목록과 인구 통계를 조합해 두 지역의 인구 1만 명당 도서관 수를 계산하고, 지도로 해석의 한계를 확인한다.',
+    publishedAt: '2026-12-14',
+    blocks: [
+      {
+        type: 'paragraph',
+        text: '이사 후보지 두 곳 중 도서관을 이용하기 좋은 곳을 찾는다고 하자. 도서관이 열 곳인 지역과 여섯 곳인 지역 중 어디를 고를까? 시설 수를 세는 일, 인구에 비해 넉넉한지 따지는 일, 집에서 걸어갈 수 있는지 보는 일에는 서로 다른 자료가 필요하다.',
+      },
+      { type: 'heading', text: '먼저 같은 종류의 도서관끼리 센다' },
+      {
+        type: 'paragraph',
+        text: '공공데이터포털에서 “전국도서관표준데이터”를 검색한다. 내려받은 표에서 도서관 유형, 소재지 주소, 데이터 기준일을 찾는다. 주말에 아이와 갈 공공도서관이 목적이라면 학교도서관까지 포함한 전체 건수를 쓰면 곤란하다. 비교할 두 지역 모두 같은 유형으로 거르고, 이름과 주소가 같은 행은 중복인지 확인한다. 시·군·구별로 묶기 전에는 서울 중구와 부산 중구처럼 이름이 같은 곳도 구분한다.',
+      },
+      { type: 'heading', text: '인구 1만 명당 개수로 바꾸면 순서가 뒤집힐 수 있다' },
+      {
+        type: 'paragraph',
+        text: 'KOSIS에서 “주민등록인구”를 검색해 도서관 목록과 시점이 가까운 월을 고른다. 인구 단위가 명인지 천 명인지 확인하고, 전체 인구 행과 남녀 인구 행을 중복해서 더하지 않는다. 계산식은 도서관 수 ÷ 인구수 × 10,000이다.',
+      },
+      {
+        type: 'list',
+        items: [
+          '가상 예시 A구는 도서관 10곳에 주민 20만 명이다. 10 ÷ 200,000 × 10,000 = 0.5곳이다.',
+          '가상 예시 B구는 도서관 6곳에 주민 8만 명이다. 6 ÷ 80,000 × 10,000 = 0.75곳이다.',
+          '총수는 A구가 많지만 인구 1만 명당 도서관 수는 B구가 많다. 이 계산으로 좌석 수나 대출 대기 시간까지 알 수는 없다.',
+        ],
+      },
+      { type: 'heading', text: '생활권과 행정구역이 다르면 지도로 돌아간다' },
+      {
+        type: 'paragraph',
+        text: 'SGIS에서 관심 지역의 인구 분포와 행정구역 경계를 살펴본다. 도서관이 한쪽에 몰렸다면 구 전체의 평균은 우리 집 상황을 잘 설명하지 못한다. 후보지에서 가까운 두 도서관의 주소를 지도 앱에 넣어 실제 도보 경로를 살피고, 도서관 홈페이지에서 주말 개관 시간과 휴관일을 확인한다. 구 경계 바로 너머에 더 가까운 도서관이 있을 수도 있다.',
+      },
+      { type: 'heading', text: '다른 자료와 숫자가 맞지 않을 때' },
+      {
+        type: 'paragraph',
+        text: '지표누리 등에서 이미 계산한 지표를 발견했다면 정의부터 읽는다. “도서관 한 곳당 주민 수”는 방금 계산한 값과 분자와 분모가 반대다. 결과를 공유할 때는 “공공도서관만 포함, 시설 목록 기준월 ○월, 주민등록인구 기준월 ○월”처럼 적고 원본 표와 필터 조건을 함께 보관하면 나중에 차이를 설명할 수 있다.',
+      },
+      {
+        type: 'services',
+        intro: '원자료와 통계표, 지도를 순서대로 확인하기',
+        slugs: ['public-data-portal', 'kosis-national-statistics', 'sgis-statistical-geographic-service', 'indicator-nuri-national-indicators'],
+      },
+    ],
+  },
+  {
     slug: 'night-child-fever',
     categorySlug: 'health',
     title:
@@ -1398,10 +1444,10 @@ export const guides: Guide[] = [
         type: 'services',
         intro: '이 글에서 언급한 서비스',
         slugs: [
-          'koroad-safedriving',
+          'safe-driving-integrated-civil-service',
           'kotsa-inspection-reservation',
           'ex-hipass',
-          'k-pass-transit-card',
+          'k-pass-transit-benefit',
         ],
       },
     ],

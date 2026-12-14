@@ -8,6 +8,11 @@ import { SearchBar } from '@/components/SearchBar';
 import { ServiceCard } from '@/components/ServiceCard';
 import { ServiceGrid } from '@/components/ServiceGrid';
 import { getDictionary } from '@/lib/dictionaries';
+import {
+  getAllGuides,
+  getGuideTranslation,
+  resolveGuideForLocale,
+} from '@/lib/guides';
 import { DEFAULT_LOCALE, isLocale, localeHref } from '@/lib/i18n';
 import { breadcrumbList, jsonLdScriptProps } from '@/lib/json-ld';
 import {
@@ -19,6 +24,7 @@ import {
   resolveServiceForLocale,
 } from '@/lib/services';
 import { getSiteUrl } from '@/lib/site-url';
+import { getServiceSearchItems } from '@/lib/search';
 
 const IN_FEED_AD_INTERVAL = 6;
 
@@ -69,6 +75,14 @@ export default async function CategoryPage({
   const categoryServices = (await getServicesByCategory(slug)).map((service) =>
     resolveServiceForLocale(service, lang),
   );
+  const guides = getAllGuides()
+    .filter(
+      (guide) =>
+        guide.categorySlug === slug &&
+        (lang === 'ko' || getGuideTranslation(guide.slug)),
+    )
+    .slice(0, 3)
+    .map((guide) => resolveGuideForLocale(guide, lang));
   let services = categoryServices;
   if (free === '1') {
     services = filterServices(services, { cost: 'free' });
@@ -110,11 +124,26 @@ export default async function CategoryPage({
       </div>
 
       {lang === 'ko' ? (
-        <SearchBar services={categoryServices} />
+        <SearchBar services={getServiceSearchItems(categoryServices)} />
       ) : (
         <p className="text-muted-foreground text-sm">
           {dict.search.koOnlyNotice}
         </p>
+      )}
+
+      {guides.length > 0 && (
+        <section className="border-primary/50 flex flex-col gap-2 border-l-2 pl-4">
+          <h2 className="font-semibold">{dict.guides.heading}</h2>
+          {guides.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={localeHref(lang, `/guides/${guide.slug}`)}
+              className="text-primary w-fit py-1 text-sm underline-offset-4 hover:underline"
+            >
+              {guide.title}
+            </Link>
+          ))}
+        </section>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">

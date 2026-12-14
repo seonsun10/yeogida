@@ -26,12 +26,12 @@
   {
     "slug": "emergency",
     "name": "긴급상황",
-    "description": "재난안전상담, 정신건강 위기상담, 자살예방상담(1393) 등 긴급 상황 대응 서비스",
+    "description": "재난안전상담, 정신건강 위기상담, 자살예방상담 등 긴급 상황 대응 서비스",
     "color": "#f87171",
     "i18n": {
       "en": {
         "name": "Emergencies",
-        "description": "Emergency response services — disaster and safety consultation, mental health crisis counseling, and suicide prevention counseling (1393)."
+        "description": "Emergency response services — disaster and safety consultation, mental health crisis counseling, and suicide prevention counseling."
       }
     }
   },

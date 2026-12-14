@@ -1,14 +1,15 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { ReportButton } from '@/components/ReportButton';
 import { ShareButton } from '@/components/ShareButton';
 import { getCategoryStyle } from '@/lib/category-style';
 import type { Dictionary } from '@/lib/dictionaries';
-import type { Locale } from '@/lib/i18n';
-import { getServiceBadgeName } from '@/lib/service-badges';
+import { localeHref, type Locale } from '@/lib/i18n';
+import { getServiceBadgeName, getServiceCostLabel } from '@/lib/service-badges';
 import { getServiceLanguageName } from '@/lib/service-languages';
 import { trackOutboundClick } from '@/lib/track';
 import { deleteServiceThumbnail } from '@/app/[lang]/(main)/admin/actions';
@@ -40,29 +41,44 @@ export function ServiceDetail({
 
   return (
     <article className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {category && (
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-medium ${style.badge}`}
-            >
-              {category.name}
-            </span>
-          )}
-          {service.badges.map((badge) => (
-            <Badge key={badge} variant="secondary">
-              {getServiceBadgeName(badge, lang)}
-            </Badge>
-          ))}
-        </div>
-        <h1 className="text-2xl font-bold">{service.name}</h1>
-        <p className="text-muted-foreground">{service.summary}</p>
-        {(isUnofficialTranslation || showKoreanOnlyNotice) && (
-          <div className="flex flex-col gap-1 rounded-md border border-dashed border-amber-400/60 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
-            {isUnofficialTranslation && (
-              <p>{dict.unofficialTranslationNotice}</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {category && (
+              <Link
+                href={localeHref(lang, `/category/${category.slug}`)}
+                className={`rounded-full px-2 py-0.5 text-xs font-medium hover:underline ${style.badge}`}
+              >
+                {category.name}
+              </Link>
             )}
-            {showKoreanOnlyNotice && <p>{dict.koreanOnlyContactNotice}</p>}
+            {service.badges.map((badge) => (
+              <Badge key={badge} variant="secondary">
+                {getServiceBadgeName(badge, lang)}
+              </Badge>
+            ))}
+          </div>
+          <h1 className="text-2xl font-bold">{service.name}</h1>
+          <p className="text-muted-foreground">{service.summary}</p>
+          {(isUnofficialTranslation || showKoreanOnlyNotice) && (
+            <div className="flex flex-col gap-1 rounded-md border border-dashed border-amber-400/60 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+              {isUnofficialTranslation && (
+                <p>{dict.unofficialTranslationNotice}</p>
+              )}
+              {showKoreanOnlyNotice && <p>{dict.koreanOnlyContactNotice}</p>}
+            </div>
+          )}
+        </div>
+
+        {service.thumbnail && (
+          <div className="bg-muted/30 relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border sm:w-56">
+            <Image
+              src={service.thumbnail}
+              alt=""
+              fill
+              sizes="(min-width: 640px) 224px, 100vw"
+              className="object-contain"
+            />
           </div>
         )}
       </div>
@@ -128,7 +144,7 @@ export function ServiceDetail({
         </div>
         <div>
           <dt className="text-muted-foreground">{dict.cost}</dt>
-          <dd>{service.cost === 'free' ? dict.costFree : dict.costPaid}</dd>
+          <dd>{getServiceCostLabel(service, lang, dict)}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">{dict.source}</dt>

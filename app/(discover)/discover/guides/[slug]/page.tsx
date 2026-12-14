@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GuideChecklist } from '@/components/GuideChecklist';
 import { notFound } from 'next/navigation';
 import { SiteCard } from '@/components/discover/SiteCard';
 import { DiscoverGuideLinks } from '@/components/discover/GuideLinks';
@@ -137,11 +138,7 @@ export default async function DiscoverGuidePage({ params }: Props) {
       ))}
       <section className="bg-muted/30 flex flex-col gap-3 rounded-lg border p-4">
         <h2 className="font-bold">시작 전 확인 목록</h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
-          {guide.checklist.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <GuideChecklist key={slug} items={guide.checklist} />
       </section>
       <section className="flex flex-col gap-3 border-t pt-8">
         <h2 className="text-xl font-bold">확인한 공식 자료</h2>

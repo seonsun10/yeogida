@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { getCategoryStyle } from '@/lib/category-style';
 import { getDictionary } from '@/lib/dictionaries';
-import { getAllGuides, resolveGuideForLocale, type Guide } from '@/lib/guides';
+import { getAllGuides, getGuideTranslation, resolveGuideForLocale, type Guide } from '@/lib/guides';
 import { DEFAULT_LOCALE, isLocale, localeHref } from '@/lib/i18n';
 import { getAllCategories, resolveCategoryForLocale } from '@/lib/services';
 
@@ -30,7 +30,9 @@ export default async function GuidesPage({ params }: GuidesPageProps) {
   const { lang: rawLang } = await params;
   const lang = isLocale(rawLang) ? rawLang : DEFAULT_LOCALE;
   const dict = await getDictionary(lang);
-  const guides = getAllGuides().map((guide) => resolveGuideForLocale(guide, lang));
+  const guides = getAllGuides()
+    .filter((guide) => lang === 'ko' || getGuideTranslation(guide.slug))
+    .map((guide) => resolveGuideForLocale(guide, lang));
 
   const guidesByCategory = new Map<string, Guide[]>();
   for (const guide of guides) {

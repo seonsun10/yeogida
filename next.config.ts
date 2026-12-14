@@ -1,6 +1,36 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    const serviceAliases = [
+      ['koroad-safedriving', 'safe-driving-integrated-civil-service'],
+      ['k-pass-transit-card', 'k-pass-transit-benefit'],
+    ];
+    return [
+      ...serviceAliases.flatMap(([from, to]) =>
+        ['', '/en'].map((prefix) => ({
+          source: `${prefix}/service/${from}`,
+          destination: `${prefix}/service/${to}`,
+          permanent: true,
+        })),
+      ),
+      {
+        source: '/discover/site/kakaot',
+        destination: '/discover/site/kakao-t',
+        permanent: true,
+      },
+      {
+        source: '/discover/site/interpark-ticket',
+        destination: '/discover/site/nol-ticket',
+        permanent: true,
+      },
+      {
+        source: '/discover/site/mangoplate',
+        destination: '/discover/guides/restaurant-planning',
+        permanent: true,
+      },
+    ];
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '25mb',

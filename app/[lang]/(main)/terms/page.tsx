@@ -2,9 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DEFAULT_LOCALE, isLocale, localeHref } from '@/lib/i18n';
 
-export const metadata: Metadata = {
-  title: '이용약관',
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  const lang = isLocale(rawLang) ? rawLang : DEFAULT_LOCALE;
+
+  return {
+    title: '이용약관',
+    alternates: { canonical: localeHref(lang, '/terms') },
+  };
+}
 
 export default async function TermsPage({
   params,

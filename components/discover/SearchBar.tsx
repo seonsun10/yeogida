@@ -5,21 +5,25 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { SearchIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { searchSites } from '@/lib/site-search';
-import type { Site } from '@/types/site';
+import {
+  createSiteSearchIndex,
+  searchSites,
+  type SiteSearchItem,
+} from '@/lib/site-search';
 
 const VISIBLE_RESULTS = 6;
 
-export function DiscoverSearchBar({ sites }: { sites: Site[] }) {
+export function DiscoverSearchBar({ sites }: { sites: SiteSearchItem[] }) {
   const router = useRouter();
   const listboxId = useId();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
 
+  const searchIndex = useMemo(() => createSiteSearchIndex(sites), [sites]);
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return searchSites(sites, query);
-  }, [sites, query]);
+    return searchSites(searchIndex, query);
+  }, [searchIndex, query]);
 
   const isOpen = query.trim().length > 0;
   const activeOptionId =

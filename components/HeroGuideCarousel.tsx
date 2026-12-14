@@ -23,7 +23,7 @@ export function HeroGuideCarousel({
   lang,
   dict,
 }: {
-  guides: Guide[];
+  guides: Pick<Guide, 'slug' | 'title' | 'summary' | 'categorySlug'>[];
   categories: Category[];
   lang: Locale;
   dict: HeroGuideCarouselDict;

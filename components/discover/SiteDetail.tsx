@@ -35,34 +35,40 @@ export function SiteDetail({
         </Link>
       )}
 
-      {!site.thumbnail && (
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {category && <Badge variant="secondary">{category.name}</Badge>}
+            {site.badges.map((badge) => (
+              <Badge key={badge} variant="outline">
+                {badge}
+              </Badge>
+            ))}
+          </div>
+          <h1 className="text-2xl font-bold sm:text-3xl">{site.name}</h1>
+          <p className="text-muted-foreground">{site.summary}</p>
+        </div>
         <div
-          aria-hidden
-          className="relative flex aspect-[2.8/1] w-full items-center justify-center overflow-hidden rounded-sm sm:aspect-[3.6/1]"
-          style={{
-            backgroundImage: `linear-gradient(135deg, ${accentColor}33, ${accentColor}0d)`,
-          }}
+          className="relative flex aspect-[2.4/1] w-full shrink-0 items-center justify-center overflow-hidden rounded-sm sm:w-56"
+          style={{ backgroundColor: `${accentColor}12` }}
         >
-          <DiscoverCategoryIcon
-            categorySlug={site.categorySlug}
-            className="size-12"
-            style={{ color: accentColor }}
-            strokeWidth={1.5}
-          />
+          {site.thumbnail ? (
+            <Image
+              src={site.thumbnail}
+              alt=""
+              fill
+              sizes="(min-width: 640px) 224px, 100vw"
+              className="object-contain"
+            />
+          ) : (
+            <DiscoverCategoryIcon
+              aria-hidden
+              categorySlug={site.categorySlug}
+              className="size-12"
+              style={{ color: accentColor }}
+            />
+          )}
         </div>
-      )}
-
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {category && <Badge variant="secondary">{category.name}</Badge>}
-          {site.badges.map((badge) => (
-            <Badge key={badge} variant="outline">
-              {badge}
-            </Badge>
-          ))}
-        </div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{site.name}</h1>
-        <p className="text-muted-foreground">{site.summary}</p>
       </div>
 
       {IS_LOCAL_DEV && (

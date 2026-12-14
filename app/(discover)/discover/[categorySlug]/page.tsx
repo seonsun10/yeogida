@@ -18,6 +18,7 @@ import {
   getSitesByCategory,
 } from '@/lib/sites';
 import { getSiteUrl } from '@/lib/site-url';
+import { getSiteSearchItems } from '@/lib/site-search';
 
 const IN_FEED_AD_INTERVAL = 6;
 
@@ -122,7 +123,7 @@ export default async function DiscoverCategoryPage({
         </p>
       )}
 
-      <DiscoverSearchBar sites={sites} />
+      <DiscoverSearchBar sites={getSiteSearchItems(sites)} />
       {discoverSelectionCriteria[categorySlug] && (
         <section className="flex max-w-3xl flex-col gap-3 border-t pt-8">
           <h2 className="text-lg font-bold">이 카테고리에서 고를 때</h2>

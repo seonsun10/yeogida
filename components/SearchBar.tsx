@@ -5,8 +5,11 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { SearchIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { searchServices } from '@/lib/search';
-import type { Service } from '@/types/service';
+import {
+  createServiceSearchIndex,
+  searchServices,
+  type ServiceSearchItem,
+} from '@/lib/search';
 
 const VISIBLE_RESULTS = 6;
 
@@ -14,7 +17,7 @@ export function SearchBar({
   services,
   label,
 }: {
-  services: Service[];
+  services: ServiceSearchItem[];
   label?: string;
 }) {
   const router = useRouter();
@@ -23,10 +26,14 @@ export function SearchBar({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
 
+  const searchIndex = useMemo(
+    () => createServiceSearchIndex(services),
+    [services],
+  );
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return searchServices(services, query);
-  }, [services, query]);
+    return searchServices(searchIndex, query);
+  }, [searchIndex, query]);
 
   const isOpen = query.trim().length > 0;
   const activeOptionId =

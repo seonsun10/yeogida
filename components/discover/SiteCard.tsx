@@ -16,6 +16,7 @@ export function SiteCard({
 }) {
   const category = getSiteCategoryBySlug(site.categorySlug);
   const accentColor = category?.color ?? 'var(--primary)';
+  const thumbnail = site.thumbnail || site.images[0];
 
   return (
     <Link
@@ -29,13 +30,13 @@ export function SiteCard({
             backgroundImage: `linear-gradient(135deg, ${accentColor}33, ${accentColor}0d)`,
           }}
         >
-          {site.thumbnail ? (
+          {thumbnail ? (
             <Image
-              src={site.thumbnail}
+              src={thumbnail}
               alt=""
               fill
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover"
+              className="object-contain"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">

@@ -385,7 +385,7 @@ export const guideTranslationsEnPart1: Record<string, GuideTranslation> = {
       },
       {
         type: 'paragraph',
-        text: "If you're having thoughts of self-harm or suicide, or feel you can't go another moment without talking to someone, call the Mental Health Crisis Counseling Line at 109. Since January 2024, the former Suicide Prevention Counseling Line and the Mental Health Counseling Line (1577-0199) have been merged into this single number, 109, so whether it's a suicide/self-harm crisis or a general mental health concern like depression or anxiety, the same number connects you. It runs free, 24 hours a day; you're connected to a counselor the moment you call, and emergency dispatch can be arranged if needed.",
+        text: 'If your life is in immediate danger, contact local emergency services now. For thoughts of suicide or self-harm, call the Suicide Prevention Hotline at 109. Counselors assess risk and can arrange emergency intervention or refer you to additional support.',
       },
       {
         type: 'heading',
