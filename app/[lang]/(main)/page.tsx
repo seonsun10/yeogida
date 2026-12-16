@@ -23,7 +23,7 @@ import {
   getAllServices,
   resolveCategoryForLocale,
 } from '@/lib/services';
-import { getServiceSearchItems } from '@/lib/search';
+import { getSearchItems } from '@/lib/search';
 
 const HERO_GUIDE_COUNT = 8;
 const checklistLinks = [
@@ -100,7 +100,8 @@ export default async function Home({
             {lang === 'ko' ? (
               <>
                 <SearchBar
-                  services={getServiceSearchItems(services)}
+                  items={getSearchItems(services, 'main', categories)}
+                  placeholder="야간 약국, 법률 상담, 교통 등 검색"
                   label={dict.homePage.searchLabel}
                   prominent
                 />

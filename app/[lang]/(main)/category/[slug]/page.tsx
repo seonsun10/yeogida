@@ -26,7 +26,7 @@ import {
   resolveServiceForLocale,
 } from '@/lib/services';
 import { getSiteUrl } from '@/lib/site-url';
-import { getServiceSearchItems } from '@/lib/search';
+import { getSearchItems } from '@/lib/search';
 
 const IN_FEED_AD_INTERVAL = 6;
 
@@ -140,7 +140,11 @@ export default async function CategoryPage({
         </div>
         <div className="lg:w-2/5 lg:shrink-0">
           {lang === 'ko' ? (
-            <SearchBar services={getServiceSearchItems(categoryServices)} />
+            <SearchBar
+              items={getSearchItems(services, 'main')}
+              label="이 목록에서 서비스 검색"
+              placeholder="이 목록에서 서비스 검색"
+            />
           ) : (
             <p className="text-muted-foreground text-sm">
               {dict.search.koOnlyNotice}

@@ -1,60 +1,48 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { SearchIcon } from 'lucide-react';
+import { ArrowUpRight, SearchIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import {
-  createServiceSearchIndex,
-  searchServices,
-  type ServiceSearchItem,
-} from '@/lib/search';
-
-const VISIBLE_RESULTS = 6;
+import { createSearchIndex, type SearchItem } from '@/lib/search';
+import { cn } from '@/lib/utils';
 
 export function SearchBar({
-  services,
+  items,
   label,
+  placeholder,
   prominent = false,
 }: {
-  services: ServiceSearchItem[];
-  label?: string;
+  items: SearchItem[];
+  label: string;
+  placeholder: string;
   prominent?: boolean;
 }) {
   const router = useRouter();
   const listboxId = useId();
-  const inputId = useId();
+  const listRef = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-
-  const searchIndex = useMemo(
-    () => createServiceSearchIndex(services),
-    [services],
-  );
-  const results = useMemo(() => {
-    if (!query.trim()) return [];
-    return searchServices(searchIndex, query);
-  }, [searchIndex, query]);
-
+  const search = useMemo(() => createSearchIndex(items), [items]);
+  const results = useMemo(() => search(query), [search, query]);
   const isOpen = focused && query.trim().length > 0;
   const activeOptionId =
-    activeIndex >= 0 && activeIndex < results.length
+    isOpen && results[activeIndex]
       ? `${listboxId}-option-${activeIndex}`
       : undefined;
 
-  // 화살표 키로 이동한 옵션이 스크롤 영역 밖에 있어도 항상 보이도록 강제로 스크롤한다.
   useEffect(() => {
-    if (!activeOptionId) return;
-    document
-      .getElementById(activeOptionId)
-      ?.scrollIntoView({ block: 'nearest' });
-  }, [activeOptionId]);
+    if (activeOptionId)
+      document
+        .getElementById(activeOptionId)
+        ?.scrollIntoView({ block: 'nearest' });
+    else listRef.current?.scrollTo(0, 0);
+  }, [activeOptionId, query]);
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (!isOpen) return;
-
+    if (!isOpen || event.nativeEvent.isComposing) return;
     if (event.key === 'ArrowDown' && results.length > 0) {
       event.preventDefault();
       setActiveIndex((index) => (index + 1) % results.length);
@@ -62,10 +50,10 @@ export function SearchBar({
       event.preventDefault();
       setActiveIndex((index) => (index <= 0 ? results.length - 1 : index - 1));
     } else if (event.key === 'Enter') {
-      const selectedIndex = activeIndex >= 0 ? activeIndex : 0;
-      if (results[selectedIndex]) {
+      const selected = results[Math.max(activeIndex, 0)];
+      if (selected) {
         event.preventDefault();
-        router.push(`/service/${results[selectedIndex].slug}`);
+        router.push(selected.href);
       }
     } else if (event.key === 'Escape') {
       setQuery('');
@@ -84,86 +72,79 @@ export function SearchBar({
       }}
       className="relative z-10 w-full max-w-2xl"
     >
-      {label && !prominent && (
-        <label htmlFor={inputId} className="mb-2 block text-sm font-medium">
-          {label}
-        </label>
-      )}
-      <div className="relative">
-        <SearchIcon
-          aria-hidden="true"
-          className={
-            prominent
-              ? 'text-primary pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2'
-              : 'text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2'
-          }
-        />
-        <Input
-          id={inputId}
-          type="search"
-          placeholder="야간 약국, 법률 상담 등 검색"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActiveIndex(-1);
-          }}
-          onKeyDown={handleKeyDown}
-          onClick={() => setFocused(true)}
-          aria-label={label ?? '서비스 검색'}
-          role="combobox"
-          aria-expanded={isOpen}
-          aria-controls={isOpen && results.length > 0 ? listboxId : undefined}
-          aria-autocomplete="list"
-          aria-activedescendant={activeOptionId}
-          autoComplete="off"
-          className={
-            prominent
-              ? 'focus-visible:border-primary h-14 rounded-xl border-2 border-blue-500 bg-white pr-4 pl-14 text-base placeholder:text-slate-500 focus-visible:ring-blue-200 md:text-base lg:h-16'
-              : 'bg-background h-12 rounded-lg border pl-11 text-base shadow-none focus-visible:ring-2'
-          }
-        />
-      </div>
-      <p role="status" className="sr-only">
-        {isOpen &&
-          (results.length > 0
-            ? `검색 결과 ${results.length}건`
-            : '검색 결과가 없어요')}
-      </p>
+      <SearchIcon
+        aria-hidden
+        className="text-primary pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2"
+      />
+      <Input
+        type="search"
+        placeholder={placeholder}
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActiveIndex(-1);
+        }}
+        onKeyDown={handleKeyDown}
+        aria-label={label}
+        role="combobox"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? listboxId : undefined}
+        aria-autocomplete="list"
+        aria-activedescendant={activeOptionId}
+        autoComplete="off"
+        className={cn(
+          'bg-card h-12 rounded-lg pr-3 pl-12 text-base shadow-none placeholder:text-slate-500 focus-visible:ring-2 md:text-base',
+          prominent &&
+            'border-primary/75 focus-visible:border-primary h-14 rounded-xl border-2 lg:h-16',
+        )}
+      />
       {isOpen && (
-        <div className="bg-popover absolute mt-2 w-full rounded-lg border shadow-md">
-          {results.length > 0 ? (
-            <ul
-              id={listboxId}
-              role="listbox"
-              aria-label="검색 결과"
-              className="divide-y overflow-y-auto overscroll-contain"
-              style={{ maxHeight: `min(${VISIBLE_RESULTS * 3.75}rem, 45dvh)` }}
-            >
-              {results.map((service, index) => (
-                <li key={service.id} role="presentation">
-                  <Link
-                    id={`${listboxId}-option-${index}`}
-                    role="option"
-                    aria-selected={index === activeIndex}
-                    href={`/service/${service.slug}`}
-                    tabIndex={-1}
-                    className={`hover:bg-accent block px-4 py-3 ${
-                      index === activeIndex ? 'bg-accent' : ''
-                    }`}
-                  >
-                    <p className="text-sm font-medium">{service.name}</p>
-                    <p className="text-muted-foreground text-xs">
-                      {service.summary}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground px-4 py-3 text-sm">
-              검색 결과가 없어요. 다른 검색어로 시도해보세요.
-            </p>
-          )}
+        <div className="bg-popover absolute mt-2 w-full overflow-hidden rounded-xl border shadow-lg">
+          <p
+            role="status"
+            className="text-muted-foreground bg-muted/60 px-4 py-2 text-xs font-medium"
+          >
+            {results.length
+              ? `검색 결과 ${results.length}건`
+              : '검색 결과가 없어요. 더 짧은 단어로 검색해 보세요.'}
+          </p>
+          <ul
+            ref={listRef}
+            id={listboxId}
+            role="listbox"
+            aria-label="검색 결과"
+            className="max-h-[min(23rem,45dvh)] divide-y overflow-y-auto overscroll-contain"
+          >
+            {results.map((item, index) => (
+              <li key={item.href} role="presentation">
+                <Link
+                  id={`${listboxId}-option-${index}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  href={item.href}
+                  prefetch={false}
+                  tabIndex={-1}
+                  className="hover:bg-accent aria-selected:bg-accent flex items-center gap-3 px-4 py-3"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
+                      {item.name}
+                      <span className="text-primary text-xs font-medium">
+                        {item.isCategory ? '카테고리' : item.category}
+                      </span>
+                    </span>
+                    <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                      {item.summary}
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="text-muted-foreground size-4 shrink-0"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

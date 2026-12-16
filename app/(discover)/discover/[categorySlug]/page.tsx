@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { ChevronLeft } from 'lucide-react';
 import { AdSlot } from '@/components/AdSlot';
 import { ServiceGrid } from '@/components/ServiceGrid';
-import { DiscoverSearchBar } from '@/components/discover/SearchBar';
+import { SearchBar } from '@/components/SearchBar';
 import { SiteCard } from '@/components/discover/SiteCard';
 import { DiscoverGuideLinks } from '@/components/discover/GuideLinks';
 import { getDiscoverGuidesForCategory } from '@/lib/discover-guides';
@@ -18,7 +18,7 @@ import {
   getSitesByCategory,
 } from '@/lib/sites';
 import { getSiteUrl } from '@/lib/site-url';
-import { getSiteSearchItems } from '@/lib/site-search';
+import { getSearchItems } from '@/lib/search';
 
 const IN_FEED_AD_INTERVAL = 6;
 
@@ -86,7 +86,7 @@ export default async function DiscoverCategoryPage({
       <script {...jsonLdScriptProps(jsonLd)} />
 
       <Link
-        href="/discover"
+        href="/discover#categories"
         className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm transition-colors"
       >
         <ChevronLeft aria-hidden className="size-4" />
@@ -117,7 +117,11 @@ export default async function DiscoverCategoryPage({
         </div>
       </div>
 
-      <DiscoverSearchBar sites={getSiteSearchItems(sites)} />
+      <SearchBar
+        items={getSearchItems(sites, 'discover')}
+        label="이 분야에서 사이트 검색"
+        placeholder="이 분야에서 사이트 검색"
+      />
       {(category.intro || discoverSelectionCriteria[categorySlug]) && (
         <details className="group bg-card rounded-lg border">
           <summary className="text-primary flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold">

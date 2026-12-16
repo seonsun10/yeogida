@@ -1,4 +1,7 @@
 import {
+  Files,
+  MapPinned,
+  BookOpenText,
   Blocks,
   Briefcase,
   Building2,
@@ -38,6 +41,9 @@ import {
 } from 'lucide-react';
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  'file-tools': Files,
+  maps: MapPinned,
+  translation: BookOpenText,
   dev: Code2,
   community: MessagesSquare,
   'fashion-beauty': Shirt,

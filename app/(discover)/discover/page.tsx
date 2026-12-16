@@ -1,7 +1,9 @@
+import Link from 'next/link';
+import { FileText, MapPinned, Languages, Utensils } from 'lucide-react';
 import Image from 'next/image';
 import type { Metadata } from 'next';
 import { DiscoverCategoryNav } from '@/components/discover/CategoryNav';
-import { DiscoverSearchBar } from '@/components/discover/SearchBar';
+import { SearchBar } from '@/components/SearchBar';
 import { SiteCard } from '@/components/discover/SiteCard';
 import { DiscoverGuideLinks } from '@/components/discover/GuideLinks';
 import { getDiscoverGuides } from '@/lib/discover-guides';
@@ -10,9 +12,22 @@ import {
   DISCOVER_SITE_TAGLINE,
 } from '@/lib/discover-constants';
 import { getAllSiteCategories, getAllSites } from '@/lib/sites';
-import { getSiteSearchItems } from '@/lib/site-search';
+import { getSearchItems } from '@/lib/search';
 
-const FEATURED_SITE_COUNT = 6;
+const shortcuts = [
+  ['file-tools', '문서·파일', FileText],
+  ['maps', '길찾기', MapPinned],
+  ['translation', '번역·사전', Languages],
+  ['restaurant-reservation', '맛집 예약', Utensils],
+] as const;
+const picks = [
+  'ilovepdf',
+  'naver-map',
+  'papago',
+  'skyscanner',
+  'inflearn',
+  'catchtable',
+];
 
 // title.default를 layout에 두면 "가장 가까운 부모(root)"의 template로 감싸져
 // title.default를 두면 "여기다 | 여기다"처럼 이중 접미사가 붙는다 (Next.js title 해석 규칙).
@@ -25,12 +40,12 @@ export default async function DiscoverHomePage() {
   const categories = getAllSiteCategories();
   const sites = await getAllSites();
 
-  const siteCounts = sites.reduce<Record<string, number>>((acc, site) => {
-    acc[site.categorySlug] = (acc[site.categorySlug] ?? 0) + 1;
-    return acc;
-  }, {});
-
-  const featuredSites = sites.slice(0, FEATURED_SITE_COUNT);
+  const featuredSites = picks.flatMap((slug) =>
+    sites.filter((site) => site.slug === slug),
+  );
+  const orderedCategories = [...categories].sort((a, b) =>
+    a.name.localeCompare(b.name, 'ko'),
+  );
 
   return (
     <div className="flex flex-1 flex-col">
@@ -52,7 +67,30 @@ export default async function DiscoverHomePage() {
             <p className="mt-2 mb-5 text-sm text-slate-600 sm:mb-6 sm:text-base">
               {categories.length}개 분야에서 {sites.length}개 사이트를 골랐어요.
             </p>
-            <DiscoverSearchBar sites={getSiteSearchItems(sites)} />
+            <SearchBar
+              items={getSearchItems(sites, 'discover', categories)}
+              prominent
+              label="사이트와 카테고리 검색"
+              placeholder="PDF 합치기, 지도, 번역 등 검색"
+            />
+            <nav
+              aria-label="주요 카테고리 바로가기"
+              className="mt-3 grid grid-cols-4 sm:flex sm:gap-5"
+            >
+              {shortcuts.map(
+                ([slug, label, Icon]) =>
+                  categories.some((category) => category.slug === slug) && (
+                    <Link
+                      key={slug}
+                      href={`/discover/${slug}`}
+                      className="hover:text-primary focus-visible:ring-ring inline-flex min-h-11 flex-col items-center justify-center gap-1.5 rounded-md py-1 text-xs font-medium tracking-tight text-slate-700 outline-none focus-visible:ring-2 sm:flex-row sm:text-sm"
+                    >
+                      <Icon aria-hidden className="text-primary size-[18px]" />
+                      {label}
+                    </Link>
+                  ),
+              )}
+            </nav>
           </div>
           <Image
             width={440}
@@ -64,26 +102,12 @@ export default async function DiscoverHomePage() {
         </div>
       </section>
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-9 px-4 pt-6 pb-12 sm:gap-10 sm:pt-7 sm:pb-16">
-        <DiscoverGuideLinks guides={getDiscoverGuides()} maxItems={3} compact />
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-semibold">카테고리별로 둘러보기</h2>
-            <p className="text-muted-foreground text-sm">
-              분야별로 정리된 사이트를 한눈에 살펴보세요.
-            </p>
-          </div>
+        <section id="categories" className="flex scroll-mt-20 flex-col gap-4">
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+            카테고리별로 둘러보기
+          </h2>
           {categories.length > 0 ? (
-            <DiscoverCategoryNav
-              categories={categories.map(
-                ({ slug, name, description, color }) => ({
-                  slug,
-                  name,
-                  description,
-                  color,
-                }),
-              )}
-              siteCounts={siteCounts}
-            />
+            <DiscoverCategoryNav categories={orderedCategories} sites={sites} />
           ) : (
             <p className="border-border text-muted-foreground rounded-sm border border-dashed p-8 text-center text-sm">
               아직 등록된 카테고리가 없어요. 곧 다양한 사이트로 채워질
@@ -92,16 +116,10 @@ export default async function DiscoverHomePage() {
           )}
         </section>
 
+        <DiscoverGuideLinks guides={getDiscoverGuides()} maxItems={3} compact />
         {featuredSites.length > 0 && (
           <section className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-xl font-semibold">
-                지금 둘러보기 좋은 사이트
-              </h2>
-              <p className="text-muted-foreground text-sm">
-                여러 카테고리에서 골라본 사이트들이에요.
-              </p>
-            </div>
+            <h2 className="text-xl font-bold">추천 사이트</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {featuredSites.map((site) => (
                 <SiteCard key={site.id} site={site} />

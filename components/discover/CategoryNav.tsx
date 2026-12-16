@@ -1,86 +1,102 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ChevronDown } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { CategoryBrowser } from '@/components/CategoryBrowser';
 import { DiscoverCategoryIcon } from '@/lib/discover-icons';
-import type { SiteCategory } from '@/types/site';
+import type { SiteCategory, Site } from '@/types/site';
 
-const INITIAL_VISIBLE_COUNT = 6;
+const groups = {
+  '생활·건강': [
+    'living-service',
+    'health',
+    'fitness',
+    'beauty-clinic',
+    'pet',
+    'pet-figure',
+    'dating',
+  ],
+  '일·학습': [
+    'file-tools',
+    'translation',
+    'dev',
+    'edu',
+    'career',
+    'productivity',
+    'part-time-gig',
+    'language-learning',
+    'review-campaign',
+  ],
+  '여행·교통': ['maps', 'travel', 'mobility', 'auto', 'camping-outdoor'],
+  '쇼핑·외식': [
+    'living-shopping',
+    'grocery',
+    'food-delivery',
+    'secondhand',
+    'fashion-beauty',
+    'open-market',
+    'restaurant-reservation',
+  ],
+  '금융·주거': ['finance', 'investment', 'insurance', 'real-estate'],
+  '취미·문화': [
+    'ticket',
+    'news-media',
+    'hobby',
+    'community',
+    'culture',
+    'figure-toy',
+    'kpop-fandom',
+    'gaming-esports',
+    'custom-keyboard',
+  ],
+};
 
 export function DiscoverCategoryNav({
   categories,
-  siteCounts,
+  sites,
 }: {
   categories: SiteCategory[];
-  siteCounts?: Record<string, number>;
+  sites: Site[];
 }) {
-  const [showAll, setShowAll] = useState(false);
-  const hasMore = categories.length > INITIAL_VISIBLE_COUNT;
-  const visibleCategories =
-    showAll || !hasMore
-      ? categories
-      : categories.slice(0, INITIAL_VISIBLE_COUNT);
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleCategories.map((category) => {
-          const count = siteCounts?.[category.slug];
-          return (
-            <Link
-              key={category.slug}
-              href={`/discover/${category.slug}`}
-              className="group focus-visible:ring-ring/50 block h-full rounded-sm outline-none focus-visible:ring-3"
-            >
-              <Card className="group-hover:ring-primary/30 h-full flex-row items-start gap-3.5 p-4 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
-                <div
-                  aria-hidden
-                  className="flex size-11 shrink-0 items-center justify-center rounded-sm"
-                  style={{
-                    backgroundColor: `${category.color}1a`,
-                    color: category.color,
-                  }}
-                >
-                  <DiscoverCategoryIcon
-                    categorySlug={category.slug}
-                    className="size-5"
-                    strokeWidth={1.75}
-                  />
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-semibold">{category.name}</h3>
-                    <ArrowRight
-                      aria-hidden
-                      className="text-muted-foreground/40 group-hover:text-primary size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-                    />
-                  </div>
-                  <p className="text-muted-foreground line-clamp-2 text-sm">
-                    {category.description}
-                  </p>
-                  {typeof count === 'number' && (
-                    <p className="text-muted-foreground/70 mt-1 text-xs font-medium">
-                      사이트 {count}개
-                    </p>
-                  )}
-                </div>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
-      {hasMore && !showAll && (
-        <button
-          type="button"
-          onClick={() => setShowAll(true)}
-          className="border-border text-muted-foreground hover:border-primary/40 hover:text-foreground focus-visible:ring-ring/50 inline-flex w-fit items-center gap-1 self-center rounded-md border px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-3"
+  const cards = categories.map(({ slug, name, color }) => {
+    const entries = sites.filter((site) => site.categorySlug === slug);
+    const examples = entries
+      .slice(0, 2)
+      .map((site) => site.name)
+      .join(' · ');
+    return {
+      slug,
+      card: (
+        <Link
+          href={`/discover/${slug}`}
+          prefetch={false}
+          className="group focus-visible:ring-ring hover:border-primary/40 flex h-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 transition-colors outline-none focus-visible:ring-2 sm:p-4"
         >
-          카테고리 더보기 ({categories.length - INITIAL_VISIBLE_COUNT}개)
-          <ChevronDown aria-hidden className="size-4" />
-        </button>
-      )}
-    </div>
-  );
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              aria-hidden
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl"
+              style={{ backgroundColor: `${color}15`, color }}
+            >
+              <DiscoverCategoryIcon
+                categorySlug={slug}
+                className="size-5"
+                strokeWidth={1.85}
+              />
+            </span>
+            <h3 className="group-hover:text-primary order-last w-full text-[15px] leading-snug font-bold tracking-tight [overflow-wrap:anywhere] break-keep sm:order-none sm:w-auto sm:flex-1 sm:text-base">
+              {name}
+            </h3>
+            <span className="ml-auto text-xs text-slate-500">
+              <span className="sr-only">사이트 </span>
+              {entries.length}개
+            </span>
+          </div>
+          {examples && (
+            <p className="truncate text-xs text-slate-600 sm:text-sm">
+              {examples}
+            </p>
+          )}
+        </Link>
+      ),
+    };
+  });
+  return <CategoryBrowser groups={groups} cards={cards} compact />;
 }

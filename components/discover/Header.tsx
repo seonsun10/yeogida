@@ -43,7 +43,9 @@ export function DiscoverHeader({ categories }: { categories: SiteCategory[] }) {
           </Link>
           {categories.length > 0 && (
             <DiscoverCategoryPills
-              categories={categories.map(({ slug, name }) => ({ slug, name }))}
+              categories={[...categories]
+                .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+                .map(({ slug, name }) => ({ slug, name }))}
             />
           )}
         </div>

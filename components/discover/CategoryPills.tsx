@@ -42,7 +42,10 @@ export function DiscoverCategoryPills({
           카테고리
           <ChevronDownIcon className="size-4" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-[22rem] p-2">
+        <DropdownMenuContent
+          align="end"
+          className="max-h-[70dvh] w-[28rem] overflow-y-auto p-2"
+        >
           <div className="grid grid-cols-2 gap-1">
             {categories.map((category) => {
               const href = `/discover/${category.slug}`;

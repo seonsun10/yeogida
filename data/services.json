@@ -32,7 +32,7 @@
     "summary": "밤늦게 급히 약이 필요할 때 지금 문 연 약국을 지도에서 바로 확인",
     "description": "늦은 밤이나 휴일에 약이 급히 필요할 때 현재 위치 주변에서 영업 중인 약국을 지도로 조회할 수 있는 국가 운영 응급의료 정보 서비스다. 심야에도 문을 여는 공공심야약국과 일요일·명절에 여는 휴일지킴이약국 정보를 함께 제공한다. 웹사이트 접속 후 위치를 설정하면 되고, 모바일 앱으로도 동일하게 이용할 수 있다. 정보는 상시 조회 가능하다.",
     "categorySlug": "health",
-    "tags": ["심야약국", "응급의료", "약국찾기"],
+    "tags": ["심야약국", "응급의료", "약국찾기", "야간약국", "휴일약국"],
     "thumbnail": "/uploads/e-gen-night-pharmacy/thumbnail-1785134520818-eda2lj.jpg",
     "url": "https://www.e-gen.or.kr",
     "hours": "24시간(정보조회 기준)",
@@ -6006,6 +6006,183 @@
         "summary": "Search Korean public institution disclosures on staffing, pay, finances, benefits, and performance.",
         "description": "ALIO is South Korea's integrated public institution disclosure system. Search published information on staffing, executive and employee compensation, recruitment, finances, debt, employee benefits, audits, and management evaluations. Check each institution's disclosure year and explanatory notes when comparing data.",
         "hours": "Online institution information and disclosure lookup",
+        "official": false
+      }
+    }
+  },
+  {
+    "id": "police-found-items",
+    "slug": "police-found-items",
+    "name": "경찰민원24 습득물 검색",
+    "summary": "잃어버린 물건이 경찰에 접수됐는지 찾아보고 보관 장소를 확인",
+    "description": "지갑이나 휴대폰을 잃어버렸다면 습득물 검색에서 물건의 종류와 잃어버린 시기, 지역을 기준으로 찾아보자. 비슷한 물건이 있으면 관리번호를 적어 두고 보관 기관에 문의하면 된다. 아직 올라온 물건이 없다면 경찰민원24에서 분실물 신고 메뉴를 찾을 수 있다.",
+    "categorySlug": "life-admin-tips",
+    "tags": [
+      "분실물",
+      "유실물",
+      "습득물",
+      "지갑",
+      "휴대폰 분실",
+      "분실신고",
+      "LOST112",
+      "로스트112"
+    ],
+    "thumbnail": "",
+    "images": [],
+    "url": "https://minwon24.police.go.kr/cvlcpt/cvlcptGdInfo.do?cvlcptId=MW-201&tab=1",
+    "hours": "온라인 이용(점검 시간 제외)",
+    "cost": "free",
+    "badges": ["무료", "공공기관"],
+    "source": "경찰청",
+    "affiliate": false,
+    "lastVerified": "2026-12-16",
+    "i18n": {
+      "en": {
+        "name": "Police Civil Services 24 – Found Items",
+        "summary": "Look for lost belongings turned in to the police and find out where they are held.",
+        "description": "Search by item type, approximate date and location. If an entry matches, note the reference number and contact the office holding the item. You can also look for the lost property report form on the police portal.",
+        "hours": "Online, except during maintenance",
+        "official": false
+      }
+    }
+  },
+  {
+    "id": "smartchoice-telecom-fees",
+    "slug": "smartchoice-telecom-fees",
+    "name": "스마트초이스 통신요금 정보포털",
+    "summary": "이동통신·알뜰폰 요금제를 사용량과 조건에 맞춰 비교하고 할인 정보를 확인",
+    "description": "스마트초이스는 한국통신사업자연합회와 통신사업자 등이 함께 제공하는 통신요금 정보포털이다. 데이터·음성 사용량, 연령, 망 종류 등을 기준으로 이동통신과 알뜰폰 요금제를 비교하고 선택약정 할인 같은 요금 정보를 확인할 수 있다. 화면에 표시되는 요금과 혜택은 상품·약정·가입 조건에 따라 달라질 수 있으므로 가입 전 해당 통신사의 최종 안내를 확인한다.",
+    "categorySlug": "consumer",
+    "tags": [
+      "통신요금",
+      "알뜰폰",
+      "요금제 비교",
+      "스마트초이스",
+      "선택약정",
+      "통신비",
+      "핸드폰 요금",
+      "휴대폰 요금"
+    ],
+    "thumbnail": "",
+    "images": [],
+    "url": "https://www.smartchoice.or.kr/",
+    "hours": "온라인 이용(점검 시간 제외)",
+    "cost": "free",
+    "badges": ["무료"],
+    "source": "한국통신사업자연합회(KTOA)·통신사업자",
+    "affiliate": false,
+    "lastVerified": "2026-12-16",
+    "i18n": {
+      "en": {
+        "name": "Smart Choice Telecom Fee Information Portal",
+        "summary": "Compare mobile and budget-carrier plans and review discounts.",
+        "description": "Compare plans by data and voice use, age, and network type. Prices and benefits vary by plan, contract, and eligibility, so confirm final carrier terms before signing up.",
+        "hours": "Online, except during maintenance",
+        "official": false
+      }
+    }
+  },
+  {
+    "id": "msafer-identity-protection",
+    "slug": "msafer-identity-protection",
+    "name": "Msafer 명의도용방지서비스",
+    "summary": "내 명의 통신서비스 가입 현황을 확인하고 신규 가입 알림·가입 제한을 신청",
+    "description": "Msafer는 한국정보통신진흥협회가 운영하는 통신서비스 명의도용 예방 서비스다. 본인 명의의 이동전화·인터넷·유료방송 등 가입 현황을 조회하고, 신규 가입 사실을 알림으로 받거나 필요할 때 신규 가입 제한을 신청할 수 있다. 이용에는 본인인증이 필요하며, 가입 제한·해제와 가입 현황 확인의 적용 범위는 공식 서비스 안내에서 확인한다.",
+    "categorySlug": "life-admin-tips",
+    "tags": [
+      "명의도용",
+      "개인정보보호",
+      "통신서비스",
+      "휴대폰 개통",
+      "Msafer",
+      "엠세이퍼",
+      "명의 도용 방지"
+    ],
+    "thumbnail": "",
+    "images": [],
+    "url": "https://www.msafer.or.kr/",
+    "hours": "온라인 이용(점검 시간 제외)",
+    "cost": "free",
+    "badges": ["무료"],
+    "source": "한국정보통신진흥협회(KAIT)",
+    "affiliate": false,
+    "lastVerified": "2026-12-16",
+    "i18n": {
+      "en": {
+        "name": "Msafer Identity Theft Prevention Service",
+        "summary": "Review telecom subscriptions in your name and request alerts or restrictions.",
+        "description": "Check mobile, internet, and paid-broadcasting subscriptions in your name, receive new-subscription notices, and request restrictions when needed. Identity verification is required.",
+        "hours": "Online, except during maintenance",
+        "official": false
+      }
+    }
+  },
+  {
+    "id": "price-go-necessities",
+    "slug": "price-go-necessities",
+    "name": "참가격 생필품 가격정보",
+    "summary": "마트·슈퍼·편의점 등 판매처별 생필품 가격과 장바구니 가격을 비교",
+    "description": "참가격은 한국소비자원이 운영하는 가격정보 포털이다. 가공식품, 생활용품, 신선식품 등 생필품의 판매가격을 지역·유통업태·판매점·품목별로 비교하고 장바구니 가격비교에 활용할 수 있다. 가격은 정해진 조사 시점의 정보이며, 할인행사·품절·신선식품의 원산지와 규격 등에 따라 실제 판매가격과 차이가 날 수 있다.",
+    "categorySlug": "consumer",
+    "tags": [
+      "생필품 가격",
+      "장보기",
+      "마트 가격비교",
+      "참가격",
+      "한국소비자원",
+      "장바구니 물가",
+      "장바구니 가격 비교"
+    ],
+    "thumbnail": "",
+    "images": [],
+    "url": "https://www.price.go.kr/tprice/portal/main/main.do",
+    "hours": "온라인 이용(점검 시간 제외)",
+    "cost": "free",
+    "badges": ["무료", "공공기관"],
+    "source": "한국소비자원",
+    "affiliate": false,
+    "lastVerified": "2026-12-16",
+    "i18n": {
+      "en": {
+        "name": "Chamgagyeok Necessities Price Information",
+        "summary": "Compare everyday-item prices and shopping baskets across stores.",
+        "description": "Compare processed food, household goods, and fresh-food prices by region, retailer, and item. Published prices reflect survey dates and can differ from actual prices.",
+        "hours": "Online, except during maintenance",
+        "official": false
+      }
+    }
+  },
+  {
+    "id": "accountinfo-payinfo",
+    "slug": "accountinfo-payinfo",
+    "name": "어카운트인포 계좌정보통합관리서비스",
+    "summary": "내 계좌·카드·자동이체 정보를 한곳에서 확인하고 일부 계좌의 잔고이전·해지를 신청",
+    "description": "어카운트인포는 금융결제원이 운영하는 계좌정보통합관리서비스다. 본인 명의의 계좌와 카드, 자동이체 정보를 조회하고 서비스 대상 계좌는 잔고 이전·해지나 자동이체 관리 등을 신청할 수 있다. 이용하려면 본인 확인이 필요하며, 금융회사·상품·거래 상태에 따라 조회·해지·변경 가능 범위와 이용시간이 달라질 수 있으므로 공식 안내를 확인한다.",
+    "categorySlug": "tax-finance",
+    "tags": [
+      "계좌조회",
+      "자동이체",
+      "휴면계좌",
+      "어카운트인포",
+      "금융결제원",
+      "자동이체 해지",
+      "내 카드 한눈에"
+    ],
+    "thumbnail": "",
+    "images": [],
+    "url": "https://www.payinfo.or.kr/",
+    "hours": "조회·변경 업무별로 다름",
+    "cost": "free",
+    "badges": ["무료"],
+    "source": "금융결제원",
+    "affiliate": false,
+    "lastVerified": "2026-12-16",
+    "i18n": {
+      "en": {
+        "name": "Account Info Integrated Financial Information Service",
+        "summary": "Review accounts, cards, and direct debits in one place.",
+        "description": "Review accounts, cards, and direct debits in your name, and request eligible balance transfers, closures, or debit management. Identity verification is required.",
+        "hours": "Varies by transaction",
         "official": false
       }
     }
